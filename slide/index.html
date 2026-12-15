@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robocon 2027 TR và BR · slide</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="deck.css">
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<div id="stage">
+<section id="cover" class="dk" lang="vi" data-transition="fade">
+<div class="row" style="flex:1; align-items:center;">
+<div class="col" style="flex:none; width:920px; gap:0;">
+<p class="eye">ABU Robocon 2027 · The Pursuit of Mustika Nusantara</p>
+<h1 style="font-family:'Saira', Arial, sans-serif; font-size:104px; font-weight:800; line-height:1; margin:8px 0 40px;">Robot TR và BR</h1>
+<p class="lead">Thiết kế cơ khí bản v11 và bằng chứng từ mô phỏng vật lý Isaac Sim</p>
+<p class="s" style="margin-top:64px;">[Tên đội] · [Trường] · 14/12/2026</p>
+</div>
+<img class="shot in" src="img/hai_robot_3d.jpg" alt="Mô hình 3D hai robot TR và BR đứng cạnh nhau" style="width:680px; height:600px;">
+</div>
+</section>
+<section id="tomtat" class="dk2" lang="vi">
+<p class="eye">Tóm tắt</p>
+<h2 class="t">Một trận đầy đủ 180 s trong mô phỏng vật lý</h2>
+<div class="nums" style="margin-top:40px; grid-template-columns:1fr 1.35fr 0.8fr 1fr;">
+<div class="in" style="--i:0;"><p class="n">28/28</p><p class="nl">lần đặt khối đúng ô, không lần nào hỏng</p></div>
+<div class="in" style="--i:1;"><p class="n" style="color:#ef5b5f;">390–180</p><p class="nl">điểm khối đỏ – xanh, đo từ vị trí khối cuối trận</p></div>
+<div class="in" style="--i:2;"><p class="n">0</p><p class="nl">va chạm giữa robot, vi phạm luật, lỗi thao tác</p></div>
+<div class="in" style="--i:3;"><p class="n">176 s</p><p class="nl">BR đặt Mustika lên trụ giữa</p></div>
+</div>
+<div style="flex:1;"></div>
+<p class="lead">Đội đỏ (đội mình) chơi chiến thuật Mandate, gặp đội xanh chơi L2-Rush. Isaac Sim 6.2, trận <b>v11d</b>, thiết kế v11.</p>
+</section>
+<section id="diem" class="lt" lang="vi">
+<p class="eye">Đề bài</p>
+<h2 class="t">Cách ghi điểm mà hai robot nhắm tới</h2>
+<table class="tb">
+<tr><th style="width:62%; text-align:left;">Vật trên ô xây</th><th style="width:18%; text-align:right;">Điểm</th><th style="width:20%; text-align:right;">Trên tầng L2</th></tr>
+<tr><td>Khối Đất thứ nhất của cột</td><td style="text-align:right;">10</td><td style="text-align:right;">20</td></tr>
+<tr><td>Khối Đất thứ hai, chồng lên khối thứ nhất</td><td style="text-align:right;">20</td><td style="text-align:right;">40</td></tr>
+<tr><td>Khối Trời trên hai khối Đất, mặt màu đội lên trên</td><td style="text-align:right;">40</td><td style="text-align:right;">80</td></tr>
+<tr style="font-weight:700;"><td>Một cột đủ ba tầng</td><td style="text-align:right;">70</td><td style="text-align:right;">140</td></tr>
+</table>
+<div style="flex:1;"></div>
+<p class="lead"><span class="hl">Mustika</span> chỉ được đặt lên trụ giữa sau khi đội đạt Mandate (điều 3.6.1, 4.5.1).</p>
+<p class="s" style="margin-top:16px;">Theo cách mô phỏng tính điểm từ vị trí khối (điều 8.2–8.3). Cần đối chiếu lại với bản luật mới nhất.</p>
+</section>
+<section id="chienthuat" class="dk" lang="vi">
+<p class="eye">Chiến thuật Mandate</p>
+<h2 class="t">Xây cột trước, Mustika ở cuối trận</h2>
+<div style="display:flex; height:28px; border-radius:6px; overflow:hidden; margin-bottom:12px;">
+<div style="flex:128.8; background:#5b636e;"></div>
+<div style="flex:13.2; background:#ef5b5f;"></div>
+<div style="flex:34; background:#f2a33a;"></div>
+<div style="flex:4; background:#f2efe9;"></div>
+</div>
+<div style="display:flex; justify-content:space-between; margin-bottom:32px;"><p class="s">0 s</p><p class="s">180 s</p></div>
+<div class="fl">
+<div class="in" style="--i:0; display:grid; grid-template-columns:300px 1fr; gap:32px; padding:18px 0; border-top:2px solid #3a4049;"><p class="c" style="color:#b3b9c2;">0–129 s</p><p class="ct">TR gắp khối, đi dốc lên L1, chuyển cột cho BR. BR đặt cột lên ô và lật khối Trời đúng màu.</p></div>
+<div class="in" style="--i:1; display:grid; grid-template-columns:300px 1fr; gap:32px; padding:18px 0; border-top:2px solid #3a4049;"><p class="c" style="color:#ef5b5f;">128,8 s</p><p class="ct">Đạt Mandate (điều 3.6.1). Từ đây được phép đặt Mustika.</p></div>
+<div class="in" style="--i:2; display:grid; grid-template-columns:300px 1fr; gap:32px; padding:18px 0; border-top:2px solid #3a4049;"><p class="c" style="color:#f2a33a;">131–176 s</p><p class="ct">TR gắp Mustika, chuyển vào cốc của BR. BR leo 2 bậc lên L2.</p></div>
+<div class="in" style="--i:3; display:grid; grid-template-columns:300px 1fr; gap:32px; padding:18px 0; border-top:2px solid #3a4049;"><p class="c">176 s</p><p class="ct">BR đặt Mustika lên trụ giữa. Còn 4 s trước khi hết giờ.</p></div>
+</div>
+</section>
+<section id="hairobot" class="dk" lang="vi" data-transition="fade">
+<p class="eye">Hai robot</p>
+<h2 class="t">TR làm việc ở tầng dưới, BR mang điểm lên cao</h2>
+<div class="row">
+<div style="display:flex; flex-direction:column;">
+<img class="shot" src="img/hai_robot_3d.jpg" alt="Mô hình 3D hai robot TR và BR đứng cạnh nhau" style="width:1000px; height:549px;">
+<p class="cap">Trang 3D tương tác: <a href="../index.html">bấm vào robot để tách từng cơ cấu</a></p>
+</div>
+<div class="col" style="gap:32px;">
+<div class="card in" style="--i:0;"><h3 class="c">TR · robot tay</h3><p class="ct">Người lái. Gắp khối Đất và khối Trời, đi dốc lên L1, chuyển cột và Mustika cho BR.</p></div>
+<div class="card in" style="--i:1;"><h3 class="c">BR · robot tự động</h3><p class="ct">Đặt cột lên ô tầng 2, lật khối Trời đúng màu, leo lên L2 và đặt Mustika lên trụ giữa.</p></div>
+</div>
+</div>
+</section>
+<section id="trtach" class="dk2" lang="vi">
+<p class="eye">TR · robot tay</p>
+<h2 class="t">Chín cơ cấu của TR</h2>
+<div class="row">
+<img class="shot" src="img/tr_tach.jpg" alt="Mô hình 3D của TR với các cơ cấu tách rời và dán nhãn" style="width:1100px; height:603px;">
+<div class="col">
+<ol style="font-size:28px; line-height:1.6; margin:0; padding-left:40px; color:#e4e1db;">
+<li>Khung đế nhôm định hình</li>
+<li>Bốn bánh mecanum</li>
+<li>Điện và khí nén</li>
+<li>Cột nâng hai tầng</li>
+<li>Bàn nâng và ray má</li>
+<li>Hai má kẹp</li>
+<li>Hai thanh trượt chữ T (mới, v11)</li>
+<li>Tay xoay</li>
+<li>Tay gắp Mustika 4 ngón</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="brtach" class="dk2" lang="vi">
+<p class="eye">BR · robot tự động</p>
+<h2 class="t">Mười một cơ cấu của BR</h2>
+<div class="row">
+<img class="shot" src="img/br_tach.jpg" alt="Mô hình 3D của BR với các cơ cấu tách rời và dán nhãn" style="width:1100px; height:603px;">
+<div class="col">
+<ol style="font-size:28px; line-height:1.6; margin:0; padding-left:40px; color:#e4e1db;">
+<li>Khung đế nhôm định hình</li>
+<li>Bốn bánh mecanum</li>
+<li>Điện, khí nén, LiDAR</li>
+<li>Cột nâng hai tầng</li>
+<li>Bàn nâng và ray má</li>
+<li>Hai má kẹp</li>
+<li>Hai đĩa lăn</li>
+<li>Tay xoay</li>
+<li>Tay gắp Mustika 4 ngón</li>
+<li>Cốc nhận Mustika</li>
+<li>Bốn chân leo bậc</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="khungbanh" class="lt" lang="vi">
+<p class="eye">Khung và bánh</p>
+<h2 class="t">Khung dễ làm, bánh đi được mọi hướng</h2>
+<div class="cards" style="grid-template-columns:1fr 1fr 1fr;">
+<div class="card in" style="--i:0;"><h3 class="c">Nhôm 2020 / 2040</h3><p class="ct">Cắt thẳng, khoan và bắt vít, không cần gia công CNC. Mọi cơ cấu bắt lên khung này.</p><p class="ct"><b>TR lúc xuất phát:</b> 0,69 × 0,69 × 0,685 m</p></div>
+<div class="card in" style="--i:1;"><h3 class="c">Mecanum 152 mm</h3><p class="ct">Bốn bánh, mỗi bánh một động cơ M3508 với bộ điều tốc C620, qua hộp côn, nối CAN.</p><p class="ct">Có vỏ chắn hai bên bánh.</p></div>
+<div class="card in" style="--i:2;"><h3 class="c">Vì sao mecanum</h3><p class="ct">Robot đi ngang được để căn má kẹp thẳng vào khối và vào cột, không phải xoay thân.</p><p class="ct">Đã kiểm lực kéo trên dốc 9,7°.</p></div>
+</div>
+<div style="flex:1;"></div>
+<p class="s">Kích thước khi vươn hết cần giữ biên ít nhất 15–20 mm so với giới hạn luật, vì sai số chế tạo thường 5–10 mm.</p>
+</section>
+<section id="cotnang" class="dk" lang="vi">
+<p class="eye">Cột nâng</p>
+<h2 class="t">Cột nâng hai tầng: một đai, một động cơ</h2>
+<div class="row" style="gap:96px;">
+<div class="col" style="flex:none; width:700px;">
+<p class="lead">Kiểu cascade: tầng 2 và bàn nâng chạy chung một đai, nên bàn nâng đi được gấp đôi tầng 2. Thu gọn khi xuất phát, vươn cao khi đặt cột.</p>
+</div>
+<div class="col">
+<table class="tb">
+<tr><th style="width:44%; text-align:left;">Hành trình</th><th style="width:28%; text-align:right;">TR</th><th style="width:28%; text-align:right;">BR</th></tr>
+<tr><td>Bàn nâng</td><td style="text-align:right;">0–0,55 m</td><td style="text-align:right;">0–0,78 m</td></tr>
+<tr><td>Tầng 2</td><td style="text-align:right;">0–0,28 m</td><td style="text-align:right;">0–0,39 m</td></tr>
+<tr><td>Động cơ</td><td style="text-align:right;">1</td><td style="text-align:right;">1</td></tr>
+</table>
+</div>
+</div>
+<div style="flex:1;"></div>
+<div class="card"><p class="ct"><span class="hl">Còn phải làm:</span> đai không tự hãm, nên khi mất điện bàn nâng có thể trôi xuống. Cần lò xo lực đều cân bằng hoặc một phanh nhỏ.</p></div>
+</section>
+<section id="rayma" class="lt" lang="vi">
+<p class="eye">Ray má kẹp</p>
+<h2 class="t">Hai má chạy độc lập, không cần bàn trượt ngang</h2>
+<div class="row">
+<img class="shot" src="img/ray_ma_tr.jpg" alt="Ảnh dựng phía trước của TR, thấy ray má, hai má kẹp và hai thanh chữ T" style="width:900px; height:600px;">
+<div class="col fl" style="gap:0;">
+<p class="f">Mỗi má có đai và động cơ riêng, nên vừa kẹp vừa lệch tâm được <b>±100 mm</b>.</p>
+<p class="f">Hành trình mỗi bên: TR <b>100 mm</b>, BR <b>110 mm</b>.</p>
+<p class="f">Má chữ T bằng nhôm 2020, thanh dọc 200 mm, dán EVA.</p>
+<p class="f">Má khép 0,30 m/s, kẹp được cả cột hai khối Đất lẫn khối Trời.</p>
+</div>
+</div>
+</section>
+<section id="chut" class="dk" lang="vi">
+<p class="eye">Mới ở bản v11</p>
+<h2 class="t">Thanh trượt chữ T: má ôm 180/200 mm khối Trời</h2>
+<div class="row" style="gap:96px; justify-content:center;">
+<div style="display:flex; flex-direction:column;">
+<img class="shot" src="img/chu_t_v10.jpg" alt="Bản v10: thanh chữ T chỉ ôm phần trên của khối Trời" style="width:720px; height:480px;">
+<p class="cap"><b style="color:#f2efe9;">Trước (v10):</b> chữ T cố định, chỉ ôm 75 mm phần trên</p>
+</div>
+<div style="display:flex; flex-direction:column;">
+<img class="shot" src="img/chu_t_v11.jpg" alt="Bản v11: thanh chữ T hạ xuống, ôm gần hết chiều cao khối Trời" style="width:720px; height:480px;">
+<p class="cap"><b style="color:#ef5b5f;">Sau (v11):</b> chữ T hạ 100 mm, ôm 180 mm</p>
+</div>
+</div>
+<div style="flex:1;"></div>
+<p class="ct">Ray MGN9 dọc trên con trượt má, xi lanh Ø16 hạ chữ T khi gắp khối Trời và nâng lên khi gắp khối Đất. Van tiết lưu giới hạn 0,40 m/s; hai bên dùng chung một van.</p>
+</section>
+<section id="trinhtu" class="lt" lang="vi">
+<p class="eye">Bản v11.1</p>
+<h2 class="t">Trình tự gắp khối Trời, từng bước một</h2>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:32px;">
+<div style="display:flex; flex-direction:column;"><img class="shot" src="img/gap_1.jpg" alt="TR tiến vào khối Trời, hai má đang mở" style="width:533px; height:300px;"><p class="cap">1. Tiến vào, hai má mở</p></div>
+<div style="display:flex; flex-direction:column;"><img class="shot" src="img/gap_2.jpg" alt="Hai má TR khép quanh khối Trời, chữ T hạ xuống" style="width:533px; height:300px;"><p class="cap">2. Má khép, chữ T hạ ôm khối</p></div>
+<div style="display:flex; flex-direction:column;"><img class="shot" src="img/gap_3.jpg" alt="TR đã kẹp và nhấc khối Trời lên khỏi sàn" style="width:533px; height:300px;"><p class="cap">3. Kẹp xong, nhấc khối</p></div>
+</div>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:32px; margin-top:48px;">
+<div class="in" style="--i:0; border-top:4px solid #c42b30; padding-top:16px;"><p class="c" style="font-size:32px;">3,6–3,9 s</p><p class="ct">Hai má khép, 0,30 m/s</p></div>
+<div class="in" style="--i:1; border-top:4px solid #c42b30; padding-top:16px;"><p class="c" style="font-size:32px;">3,9–4,2 s</p><p class="ct">Chữ T hạ 100 mm, 0,40 m/s</p></div>
+<div class="in" style="--i:2; border-top:4px solid #c42b30; padding-top:16px;"><p class="c" style="font-size:32px;">4,2–4,45 s</p><p class="ct">Má chạm khối, giữ 0,25 s</p></div>
+<div class="in" style="--i:3; border-top:4px solid #c42b30; padding-top:16px;"><p class="c" style="font-size:32px;">Sau 4,45 s</p><p class="ct">Nhấc khối, rồi đế mới lùi ra</p></div>
+</div>
+<div style="flex:1;"></div>
+<p class="s">Bản v11 đầu tiên làm cả chuỗi này trong 0,2 s, trông không thực tế. Giờ mỗi lần gắp chậm hơn 0,3–0,7 s, Mustika vẫn lên trụ lúc 176 s.</p>
+</section>
+<section id="dialan" class="dk2" lang="vi">
+<p class="eye">BR · đĩa lăn</p>
+<h2 class="t">Đĩa lăn xoay khối Trời cho đúng màu đội</h2>
+<p class="lead" style="width:1300px;">Hai đĩa trên hai má BR giữ khối Trời ở giữa khối. Đĩa bên trái có động cơ, xoay khối quanh trục kẹp để mặt màu đội nằm trên trước khi đặt lên cột.</p>
+<div style="flex:1;"></div>
+<div class="nums" style="grid-template-columns:1fr 1fr 1fr;">
+<div class="in" style="--i:0;"><p class="n">Ø110 mm</p><p class="nl">đường kính đĩa, nhô hơn lớp EVA 5 mm</p></div>
+<div class="in" style="--i:1;"><p class="n">±200°</p><p class="nl">góc xoay được của khối</p></div>
+<div class="in" style="--i:2;"><p class="n" style="color:#ef5b5f;">2/2</p><p class="nl">khối Trời đúng màu đội trong trận v11d</p></div>
+</div>
+</section>
+<section id="leobac" class="lt" lang="vi">
+<p class="eye">BR · chân leo bậc</p>
+<h2 class="t">BR leo 2 bậc lên L2 bằng bốn chân trục vít</h2>
+<div class="row">
+<div class="col fl" style="gap:0;">
+<p class="f">Đi dốc lên L1, rồi leo 2 bậc cầu thang lên L2.</p>
+<p class="f">Mỗi chân có trục vít, bánh nhỏ và động cơ ở đáy.</p>
+<p class="f">Trục vít tự hãm: mất điện thì chân vẫn đứng yên.</p>
+<p class="f">Ước tính ở 100 vòng/phút, bánh răng Ø24: hành trình 160 mm mất khoảng 1,3 s.</p>
+</div>
+<div class="col">
+<table class="tb">
+<tr><th style="width:50%; text-align:left;">Thời gian mỗi bậc</th><th style="width:50%; text-align:right;">Mustika kịp giờ</th></tr>
+<tr><td>8 s</td><td style="text-align:right;">60/60 lần</td></tr>
+<tr><td>11 s</td><td style="text-align:right;">10/60 lần</td></tr>
+</table>
+<p class="s">Monte Carlo bản v4.4, BR đi dốc. Kết luận: mỗi bậc phải dưới khoảng 8 s.</p>
+<div class="card" style="margin-top:16px;"><p class="ct"><span class="hl">Chưa có mẫu thử.</span> Kế hoạch: làm một mô-đun chân thật (khoảng 3–4 triệu đồng) và quay video nâng 30 kg lên bậc 150 mm.</p></div>
+</div>
+</div>
+</section>
+<section id="mustika" class="dk" lang="vi">
+<p class="eye">Mustika</p>
+<h2 class="t">Tay gắp 4 ngón và cốc nhận bóng</h2>
+<div class="row">
+<img class="shot" src="img/tay_gap_mustika.jpg" alt="Ảnh dựng tay gắp 4 ngón giữ quả Mustika trên trụ" style="width:840px; height:560px;">
+<div class="col fl" style="gap:0;">
+<p class="f">Bốn ngón đặt chéo, một xi lanh kéo cả bốn qua cơ cấu nối.</p>
+<p class="f">Ngón ôm bóng từ bốn phía, dưới đường xích đạo, nên bóng tự vào tâm.</p>
+<p class="f">Mở 16°, bắt được bóng lệch tâm tới 20 mm.</p>
+<p class="f">Tay xoay có đai cân bằng, giữ tay gắp luôn nằm ngang.</p>
+<p class="f">TR thả bóng vào cốc của BR; cốc có công tắc báo bóng.</p>
+</div>
+</div>
+</section>
+<section id="antoan" class="lt" lang="vi">
+<p class="eye">An toàn, điện và khí nén</p>
+<h2 class="t">Khi bấm dừng khẩn cấp, robot làm gì</h2>
+<table class="tb">
+<tr><th style="width:38%; text-align:left;">Tình huống</th><th style="width:62%; text-align:left;">Điều xảy ra</th></tr>
+<tr><td>Dừng khẩn cấp khi đang kẹp khối</td><td>Má khí nén vẫn giữ áp, khối không rơi</td></tr>
+<tr><td>Mất điện khi BR đứng trên chân</td><td>Trục vít tự hãm, chân đứng yên</td></tr>
+<tr><td>Mất điện khi bàn nâng đang cao</td><td style="background:#f6d9a8;">Chưa xong: cần lò xo lực đều hoặc phanh</td></tr>
+<tr><td>Khí nén</td><td>Chai PET, van giảm áp; khoảng 23 lần kẹp, cần khoảng 15 (điều 11.14)</td></tr>
+<tr><td>Điện</td><td>Pin LiPo 6S, STM32 nối CAN, nút dừng khẩn cấp</td></tr>
+</table>
+<div style="flex:1;"></div>
+<p class="s">Lượng khí được tính ở bản v4. Bản v11 thêm hai xi lanh Ø16 cho chữ T, nên cần tính lại.</p>
+</section>
+<section id="mophong" class="dk" lang="vi" data-transition="fade">
+<p class="eye">Bằng chứng</p>
+<h2 class="t">Mô phỏng vật lý cả trận, kèm các giả định</h2>
+<div class="row">
+<div class="col fl" style="gap:0;">
+<p class="f">Isaac Sim 6.2 với PhysX: bốn robot, các khối và Mustika trên sân đầy đủ.</p>
+<p class="f">Trận v11d: đội đỏ Mandate gặp đội xanh L2-Rush, 180 s.</p>
+<p class="f">Kiểm tra tự động chạy suốt trận, hiện ngay trên video.</p>
+</div>
+<img class="shot" src="img/tran_62s.jpg" alt="Khung hình trận mô phỏng lúc 62 s, có bảng kiểm tra tự động ở góc phải" style="width:760px; height:389px;">
+</div>
+<div class="cards" style="grid-template-columns:1fr 1fr 1fr; margin-top:40px;">
+<div class="card"><h3 class="c" style="font-size:32px;">Quỹ đạo định sẵn</h3><p class="ct">Robot đi theo kế hoạch lập trước, biết trước cả đường đi của đối thủ.</p></div>
+<div class="card"><h3 class="c" style="font-size:32px;">Định vị lý tưởng</h3><p class="ct">Robot biết chính xác vị trí của mình, chưa có sai số.</p></div>
+<div class="card"><h3 class="c" style="font-size:32px;">Kẹp gắn cứng</h3><p class="ct">Khối đang kẹp được gắn cứng vào má; lực kẹp chưa được mô phỏng.</p></div>
+</div>
+</section>
+<section id="ketqua" class="lt" lang="vi">
+<p class="eye">Kết quả trận v11d</p>
+<h2 class="t">Mọi thao tác thành công, Mustika lên trụ lúc 176 s</h2>
+<div class="row">
+<div class="col" style="flex:none; width:900px;">
+<table class="tb">
+<tr><th style="width:66%; text-align:left;">Chỉ số</th><th style="width:34%; text-align:right;">Đội đỏ</th></tr>
+<tr><td>Đặt khối đúng ô</td><td style="text-align:right;">28/28</td></tr>
+<tr><td>Sai số đặt khối, trung bình / lớn nhất</td><td style="text-align:right;">8,8 / 16,3 mm</td></tr>
+<tr><td>Nghiêng khối sau khi đặt</td><td style="text-align:right;">2,8°</td></tr>
+<tr><td>Khối Trời đúng màu đội</td><td style="text-align:right;">2/2</td></tr>
+<tr><td>Điểm khối đỏ – xanh</td><td style="text-align:right;">390–180</td></tr>
+<tr><td>Đạt Mandate</td><td style="text-align:right;">128,8 s</td></tr>
+<tr><td>Mustika lên trụ giữa</td><td style="text-align:right;">176 s</td></tr>
+<tr><td>Lỗi thao tác</td><td style="text-align:right;">0</td></tr>
+</table>
+</div>
+<div class="col">
+<img class="shot" src="img/tran_176s.jpg" alt="Khung hình trận mô phỏng lúc 176 s, BR đặt Mustika lên trụ giữa" style="width:700px; height:358px;">
+<p class="cap">176 s: BR đặt Mustika lên trụ giữa.</p>
+</div>
+</div>
+</section>
+<section id="kiemtra" class="dk2" lang="vi">
+<p class="eye">Kiểm tra tự động</p>
+<h2 class="t">Không va chạm, không vi phạm luật</h2>
+<div class="cards" style="grid-template-columns:1fr 1fr;">
+<div class="card in" style="padding:28px 36px; gap:10px; --i:0;"><p class="n" style="font-size:64px;">0</p><h3 class="c" style="font-size:32px;">Robot chạm robot</h3><p class="ct">Đo bằng PhysX cả trận. Khe hở nhỏ nhất: 32 mm với robot cùng đội, 97 mm với đối thủ.</p></div>
+<div class="card in" style="padding:28px 36px; gap:10px; --i:1;"><p class="n" style="font-size:64px;">0</p><h3 class="c" style="font-size:32px;">Tự va chạm</h3><p class="ct">Không cặp chi tiết nào của cùng một robot chạm nhau trong khi chuyển động, cả bốn robot.</p></div>
+<div class="card in" style="padding:28px 36px; gap:10px; --i:2;"><p class="n" style="font-size:64px;">0 N</p><h3 class="c" style="font-size:32px;">Khối đang kẹp</h3><p class="ct">61 điểm gần chạm ngoài mặt kẹp, đều 0 N. Khe hở nhỏ nhất 4,9 mm.</p></div>
+<div class="card in" style="padding:28px 36px; gap:10px; --i:3;"><p class="n" style="font-size:64px;">0</p><h3 class="c" style="font-size:32px;">Vi phạm luật</h3><p class="ct">TR ra ngoài vùng (6.2.1), BR xuống sân ngoài cầu thang (4.3.2), Mustika trước Mandate (4.5.1).</p></div>
+</div>
+</section>
+<section id="chiphi" class="lt" lang="vi" data-transition="fade">
+<p class="eye">Chi phí ước tính</p>
+<h2 class="t">Bản tối giản khoảng 180 triệu, dưới mức 200 triệu</h2>
+<div class="row">
+<div class="col" style="flex:none; width:860px;">
+<table class="tb">
+<tr><th style="width:44%; text-align:left;">Triệu đồng</th><th style="width:28%; text-align:right;">Thiết kế đầy đủ</th><th style="width:28%; text-align:right;">Bản tối giản</th></tr>
+<tr><td>TR</td><td style="text-align:right;">95,5</td><td style="text-align:right;">63,0</td></tr>
+<tr><td>BR</td><td style="text-align:right;">152,1</td><td style="text-align:right;">81,0</td></tr>
+<tr><td>Dùng chung (sạc, dự phòng, dụng cụ)</td><td style="text-align:right;">26,8</td><td style="text-align:right;">19,8</td></tr>
+<tr><td>Phát sinh 10 %</td><td style="text-align:right;">27,4</td><td style="text-align:right;">16,4</td></tr>
+<tr style="font-weight:700;"><td>Tổng</td><td style="text-align:right;">≈ 302</td><td style="text-align:right;">≈ 180</td></tr>
+</table>
+</div>
+<div class="col fl" style="gap:0;">
+<p class="f">Giữ M3508 cho 8 bánh: tốc độ, lực kéo và định vị.</p>
+<p class="f">Cơ cấu chậm dùng động cơ DC có encoder.</p>
+<p class="f">Bỏ camera chiều sâu: vị trí khối và cột đã biết trước.</p>
+<p class="f">Khí nén Airtac thay cho hàng cao cấp.</p>
+</div>
+</div>
+<div style="flex:1;"></div>
+<p class="s">Ước tính ngày 07/12/2026 cho bản v4.4, chưa có báo giá thật. Chưa cộng ray MGN9 và hai xi lanh chữ T của bản v11.</p>
+</section>
+<section id="ruiro" class="dk" lang="vi">
+<p class="eye">Rủi ro còn lại</p>
+<h2 class="t">Năm việc phải làm tiếp, xếp theo mức rủi ro</h2>
+<table class="tb" style="font-size:26px;">
+<tr><th style="width:28%; text-align:left;">Rủi ro</th><th style="width:34%; text-align:left;">Vì sao quan trọng</th><th style="width:38%; text-align:left;">Cách xử lý</th></tr>
+<tr><td>Chân leo chưa có mẫu thử</td><td>Cơ cấu khó nhất; trong mô phỏng là lập trình sẵn</td><td>Làm một chân thật, quay video nâng 30 kg lên bậc 150 mm</td></tr>
+<tr><td>Mustika chỉ dư 4 s</td><td>Chậm vài giây là mất Mustika</td><td>Đặt mốc bỏ Mustika lúc [__] s, chuyển sang ghi điểm khối</td></tr>
+<tr><td>Kẹp gắn cứng trong mô phỏng</td><td>Chưa biết lực giữ thật của má chữ T và EVA</td><td>Đo lực giữ khối Trời trên mẫu má</td></tr>
+<tr><td>Định vị lý tưởng</td><td>Robot thật có sai số vị trí</td><td>Bánh đo, IMU và LiDAR, mục tiêu ±20 mm; chạy lại mô phỏng có nhiễu</td></tr>
+<tr><td>Khối lượng chưa thống nhất</td><td>Các tài liệu đang ghi nhiều con số khác nhau</td><td>Chốt một bảng khối lượng theo bảng vật tư</td></tr>
+</table>
+</section>
+<section id="hoidap" class="lt" lang="vi">
+<p class="eye">Chuẩn bị hỏi đáp</p>
+<h2 class="t">Câu hỏi giám khảo hay hỏi</h2>
+<div class="cards" style="grid-template-columns:1fr 1fr; gap:24px;">
+<div class="card" style="padding:28px 36px; gap:10px;"><h3 class="c" style="font-size:30px;">Bị đối thủ chặn ở L2 thì sao?</h3><p class="ct" style="font-size:26px;">BR chờ ở điểm giữ, chuẩn bị sẵn bóng, đi khi đường trống. Không chặn đối thủ (điều 6.6).</p></div>
+<div class="card" style="padding:28px 36px; gap:10px;"><h3 class="c" style="font-size:30px;">Robot tự định vị bằng gì?</h3><p class="ct" style="font-size:26px;">Bánh đo hành trình và IMU, hiệu chỉnh bằng LiDAR theo tường và cột. Mục tiêu ±20 mm.</p></div>
+<div class="card" style="padding:28px 36px; gap:10px;"><h3 class="c" style="font-size:30px;">Dừng khẩn cấp khi giữ khối trên cao?</h3><p class="ct" style="font-size:26px;">Má khí nén giữ áp, chân trục vít tự hãm. Bàn nâng sẽ có lò xo lực đều hoặc phanh.</p></div>
+<div class="card" style="padding:28px 36px; gap:10px;"><h3 class="c" style="font-size:30px;">Vì sao chọn mecanum?</h3><p class="ct" style="font-size:26px;">Đi ngang để căn má vào khối và cột. Đã kiểm lực kéo trên dốc 9,7°.</p></div>
+<div class="card" style="padding:28px 36px; gap:10px;"><h3 class="c" style="font-size:30px;">Hỏng giữa giải thì sao?</h3><p class="ct" style="font-size:26px;">Tay gắp Mustika dùng chung cho hai robot; mỗi loại động cơ có một cái dự phòng.</p></div>
+<div class="card" style="padding:28px 36px; gap:10px;"><h3 class="c" style="font-size:30px;">Kẹp khối Trời có chắc không?</h3><p class="ct" style="font-size:26px;">Bản v11 ôm 180/200 mm, giữ 0,25 s rồi mới nhấc. Lực giữ thật sẽ đo trên mẫu thử.</p></div>
+</div>
+</section>
+</div>
+<div id="hud">
+  <a id="b3d" href="../index.html" title="Mô hình 3D (phím M)">Mô hình 3D</a>
+  <button id="bPrev" title="Slide trước (←)">‹</button>
+  <span id="pg"></span>
+  <button id="bNext" title="Slide sau (→)">›</button>
+  <button id="bNotes" title="Ghi chú người nói (N)">Ghi chú</button>
+  <button id="bPres" title="Cửa sổ người nói (P)">Người nói</button>
+  <button id="bFull" title="Toàn màn hình (F)">⛶</button>
+</div>
+<div id="notes"></div>
+<script>const DECK = {"titles": ["Robot TR và BR", "Một trận đầy đủ 180 s trong mô phỏng vật lý", "Cách ghi điểm mà hai robot nhắm tới", "Xây cột trước, Mustika ở cuối trận", "TR làm việc ở tầng dưới, BR mang điểm lên cao", "Chín cơ cấu của TR", "Mười một cơ cấu của BR", "Khung dễ làm, bánh đi được mọi hướng", "Cột nâng hai tầng: một đai, một động cơ", "Hai má chạy độc lập, không cần bàn trượt ngang", "Thanh trượt chữ T: má ôm 180/200 mm khối Trời", "Trình tự gắp khối Trời, từng bước một", "Đĩa lăn xoay khối Trời cho đúng màu đội", "BR leo 2 bậc lên L2 bằng bốn chân trục vít", "Tay gắp 4 ngón và cốc nhận bóng", "Khi bấm dừng khẩn cấp, robot làm gì", "Mô phỏng vật lý cả trận, kèm các giả định", "Mọi thao tác thành công, Mustika lên trụ lúc 176 s", "Không va chạm, không vi phạm luật", "Bản tối giản khoảng 180 triệu, dưới mức 200 triệu", "Năm việc phải làm tiếp, xếp theo mức rủi ro", "Câu hỏi giám khảo hay hỏi"], "notes": ["Giới thiệu đội và hai robot. TR là robot tay do người lái, BR là robot tự động. Bộ slide này là bản dự phòng cho trang web 3D: nếu trình chiếu web gặp sự cố thì đi theo slide. Thay [Tên đội] và [Trường] trước khi trình bày.", "Bốn con số chính. 390–180 là điểm khối tính từ vị trí thật của các khối lúc hết trận, chưa cộng Mustika. Thanh điểm chạy trên video là điểm của bộ lập kế hoạch nên khác số này; nếu giám khảo hỏi, nói rõ số đo vật lý là 390–180. Mustika lên trụ lúc 176 s, chỉ còn khoảng 4 s trước khi hết giờ.", "Ô xây trên tầng L2 được nhân đôi điểm, vì vậy BR mang cột lên L2. Khối Trời chỉ được 40 điểm khi mặt màu đội nằm trên, nên BR có đĩa lăn để xoay khối. Mustika chỉ hợp lệ sau Mandate.", "Thanh trên cùng là cả trận 180 s, chia theo thời gian thật của trận v11d. Phần lớn thời gian dành cho xây cột. Mustika xong lúc 176 s, biên chỉ 4 s: đây là rủi ro lớn nhất về thời gian, xem slide rủi ro.", "Nếu trình chiếu bằng trang web: phím 1 chọn TR, 2 chọn BR, 0 xem cả hai, phím cách để tách hoặc lắp lại, mũi tên trái phải để đi qua từng cơ cấu. Hai robot dùng chung mô-đun tay gắp Mustika và cùng kiểu cột nâng, nên phụ tùng dùng chung được.", "Ảnh chụp từ trang 3D ở chế độ tách rời. Kích thước lúc xuất phát 0,69 × 0,69 × 0,685 m. Cơ cấu mới nhất là thanh trượt chữ T trên hai má kẹp, sẽ nói ở slide riêng.", "BR có thêm ba thứ so với TR: đĩa lăn để xoay khối Trời, cốc nhận Mustika từ TR, và bốn chân trục vít để leo cầu thang lên L2. BR giữ chữ T cố định, không có thanh trượt như TR.", "Giữ M3508 cho bánh vì bánh quyết định tốc độ, lực kéo trên dốc và độ chính xác định vị. Đây là chỗ không nên cắt giảm chi phí. Câu hỏi hay gặp: vì sao không dùng bánh omni hay bánh thường? Trả lời: cần đi ngang để căn vào cột.", "BR cần hành trình dài hơn TR vì BR đặt cột lên ô tầng 2. Điểm an toàn này giám khảo hay hỏi: bấm dừng khẩn cấp khi đang giữ khối trên cao thì sao. Má kẹp khí nén vẫn giữ áp, nhưng bàn nâng cần lò xo hoặc phanh.", "Bản cũ dùng bàn trượt ngang để lệch tâm. Bỏ bàn trượt ngang thì bớt một trục, nhẹ hơn và rẻ hơn: lệch tâm có được bằng cách cho hai má đi lệch nhau.", "Vấn đề cũ: má chỉ ôm khoảng một nửa trên của khối Trời, nên khối có thể lắc hoặc tuột. Bản v11 thêm thanh trượt để hạ chữ T, ôm 180 trên 200 mm chiều cao. Chỉ TR có thanh trượt; BR giữ chữ T cố định và dùng đĩa lăn. Trong mô phỏng, khối đang kẹp được gắn cứng vào má, nên con số 180 mm là hình học; lực giữ thật cần đo trên mẫu thử.", "Ảnh lấy từ video cận cảnh của trận v11d. Mốc thời gian là lần TR gắp khối Trời đầu tiên. Bản v11.1 thêm giới hạn tốc độ cho má và chữ T, và chỉ coi là kẹp xong khi hai má đã cách vị trí chạm dưới 6 mm trong 0,25 s, tối đa chờ 1,5 s.", "Khối Trời chỉ được 40 điểm khi mặt màu đội nằm trên. Đĩa nhô hơn EVA 5 mm để khối tựa lên đĩa chứ không tựa lên EVA, nên xoay được mà không bị kẹt. BR giữ chữ T cố định, không cần thanh trượt.", "Đây là cơ cấu rủi ro nhất của đội, và giám khảo sẽ hỏi. Trong Isaac, việc leo bậc đã được lập trình sẵn, nên mô phỏng chưa chứng minh được chân leo thật. Mẫu thử một chân là việc nên làm đầu tiên.", "TR và BR dùng chung mô-đun tay gắp này, nên một bộ phụ tùng dự phòng dùng được cho cả hai robot. Trình tự: TR gắp Mustika ở tầng dưới, thả vào cốc của BR, BR mang lên L2 và dùng tay 4 ngón gắp từ cốc đặt lên trụ giữa.", "Hàng tô màu là việc còn thiếu, nói thẳng với giám khảo. Cơ cấu nâng dùng đai nên không tự hãm. Lò xo lực đều đã có trong tài liệu thiết kế cơ khí, nhưng chưa có trong mô hình.", "Nói rõ ba giả định này trước khi giám khảo hỏi. Robot thật không biết đối thủ sẽ đi đâu và có sai số định vị. Cách xử lý trên robot thật: LiDAR thấy đối thủ, luật chờ khi đường bị chặn, và sai số định vị mục tiêu khoảng ±20 mm.", "Điểm khối 390–180 tính từ vị trí thật của khối lúc hết trận, chưa cộng Mustika. Sai số đặt khối đo từ tâm khối đến tâm ô. Đây là một trận với một đối thủ; Monte Carlo ở bản v4.4 cho thấy gặp L2-Rush thì Mustika kịp 58/60 lần khi không có lỗi và 49/60 lần khi có lỗi.", "Các phép kiểm tra này chạy lại sau mỗi lần sửa bộ lập kế hoạch hoặc bộ điều khiển. Chúng chứng minh hình học và trình tự không chạm nhau; chúng chưa chứng minh lực kẹp hay độ bền, vì khối đang kẹp được gắn cứng.", "Phần lớn chi phí của thiết kế đầy đủ là 21 động cơ DJI, khí nén SMC, camera chiều sâu, LiDAR và máy tính nhúng. Bản tối giản còn dư khoảng 20 triệu cho rủi ro. Việc cần làm: lấy báo giá thật và thay các con số ước lượng.", "Nói thẳng các rủi ro này giúp giám khảo tin phần còn lại. Điền mốc thời gian bỏ Mustika trước khi trình bày: nếu BR chưa lên L2 trước mốc đó thì chuyển sang ghi điểm khối.", "Mỗi câu trả lời nên kèm con số. Nếu bị hỏi chi tiết hơn, mở lại slide tương ứng: chân leo, an toàn, chữ T, kết quả mô phỏng."]};</script>
+<script src="viewer.js"></script>
+</body>
+</html>

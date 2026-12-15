@@ -1,0 +1,62 @@
+body { font-family: 'Be Vietnam Pro', Arial, sans-serif; }
+section { padding: 128px; display: flex; flex-direction: column; font-family: 'Be Vietnam Pro', Arial, sans-serif; }
+
+/* backgrounds: two dark tones, one light */
+.dk { background: #15181c; color: #f2efe9; }
+.dk2 { background: #1f2329; color: #f2efe9; }
+.lt { background: #f2efe9; color: #15181c; }
+
+/* type scale: 96 / 64 / 40 / 28-32 / 24 */
+.eye { font-size: 24px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; margin: 0 0 12px; }
+.dk .eye, .dk2 .eye { color: #ef5b5f; }
+.lt .eye { color: #c42b30; }
+.t { font-family: 'Saira', Arial, sans-serif; font-size: 64px; font-weight: 700; line-height: 1.05; margin: 0 0 48px; }
+.lead { font-size: 32px; line-height: 1.45; margin: 0; }
+.dk .lead, .dk2 .lead { color: #c9ced5; }
+.lt .lead { color: #3f4650; }
+.s { font-size: 24px; line-height: 1.4; margin: 0; }
+.dk .s, .dk2 .s { color: #b3b9c2; }
+.lt .s { color: #4a515b; }
+.hl { font-weight: 700; }
+.dk .hl, .dk2 .hl { color: #ef5b5f; }
+.lt .hl { color: #c42b30; }
+
+/* layout */
+.row { display: flex; gap: 64px; align-items: flex-start; }
+.col { flex: 1; display: flex; flex-direction: column; gap: 24px; }
+.shot { border-radius: 12px; object-fit: cover; }
+.cap { font-size: 24px; line-height: 1.35; margin: 12px 0 0; }
+.dk .cap, .dk2 .cap { color: #b3b9c2; }
+.lt .cap { color: #4a515b; }
+
+/* fact rows */
+.fl { display: flex; flex-direction: column; }
+.f { font-size: 28px; line-height: 1.35; padding: 18px 0; margin: 0; border-top: 2px solid #3a4049; }
+.lt .f { border-top: 2px solid #d3cec4; }
+
+/* big numbers */
+.nums { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 40px; }
+.n { font-family: 'Saira', Arial, sans-serif; font-size: 96px; font-weight: 700; line-height: 1; margin: 0; }
+.nl { font-size: 28px; line-height: 1.35; margin: 16px 0 0; }
+.dk .nl, .dk2 .nl { color: #c9ced5; }
+.lt .nl { color: #3f4650; }
+
+/* cards */
+.cards { display: grid; gap: 32px; }
+.card { border-radius: 14px; padding: 36px; display: flex; flex-direction: column; gap: 14px; }
+.dk .card { background: #252a31; }
+.dk2 .card { background: #2b3038; }
+.lt .card { background: #e5e0d6; }
+.c { font-family: 'Saira', Arial, sans-serif; font-size: 40px; font-weight: 700; line-height: 1.1; margin: 0; }
+.ct { font-size: 28px; line-height: 1.4; margin: 0; }
+.dk .ct, .dk2 .ct { color: #c9ced5; }
+.lt .ct { color: #3f4650; }
+
+/* tables */
+.tb { width: 100%; font-size: 28px; }
+.dk .tb, .dk2 .tb { color: #f2efe9; }
+.lt .tb { color: #15181c; }
+
+/* motion: content arrives in a short stagger, the plain rule is the finished look */
+@keyframes up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.in { animation: up 600ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 120ms); }

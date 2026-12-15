@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABU Robocon 2027 · mở đầu</title>
+<link rel="stylesheet" href="../vendor/fonts/plex.css">
+<link rel="stylesheet" href="../slide/viewer.css">
+<style>
+/* Light technical theme, same palette and fonts as the 3D page (IBM Plex Sans + Plex Mono) */
+:root { --bg:#f3f1ec; --panel:#fbfaf7; --line:#d8d4cb; --line2:#e6e2da; --ink:#1b1e22; --ink2:#3a3f46; --mute:#6a7078;
+  --red:#c8232a; --redd:#a51d23; --sans:'IBM Plex Sans', Arial, sans-serif; --mono:'IBM Plex Mono', monospace; }
+html, body { background: #dedad2; }
+#stage > section { font-family: var(--sans); color: var(--ink); padding: 56px 112px 72px; display: flex; flex-direction: column;
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--line2) 1px, transparent 1px), linear-gradient(90deg, var(--line2) 1px, transparent 1px);
+  background-size: 48px 48px; background-position: -1px -1px; }
+
+/* header strip on every slide */
+.top { display: flex; justify-content: space-between; align-items: center; font: 500 22px var(--mono); color: var(--mute);
+  letter-spacing: 1px; padding-bottom: 16px; border-bottom: 2px solid var(--ink); margin-bottom: 40px; }
+.top b { color: var(--red); font-weight: 600; }
+.eye { font: 600 26px var(--mono); color: var(--red); letter-spacing: 1px; margin: 0 0 10px; }
+.t { font: 700 66px/1.1 var(--sans); margin: 0 0 40px; letter-spacing: -0.5px; }
+.b { font-size: 32px; line-height: 1.4; margin: 0; color: var(--ink2); }
+.b b { color: var(--ink); }
+.sm { font-size: 24px; line-height: 1.4; color: var(--mute); margin: 0; }
+.mono { font-family: var(--mono); }
+.red { color: var(--red); }
+
+.panel { background: var(--panel); border: 2px solid var(--line); border-radius: 6px; position: relative; }
+/* corner ticks: a drafting-frame look */
+.tick::before, .tick::after { content: ''; position: absolute; width: 22px; height: 22px; border: 3px solid var(--red); }
+.tick::before { left: -8px; top: -8px; border-right: 0; border-bottom: 0; }
+.tick::after { right: -8px; bottom: -8px; border-left: 0; border-top: 0; }
+
+@keyframes up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+.on .in { animation: up 550ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 110ms); }
+
+/* 1 banner */
+#banner { align-items: center; }
+#banner .top { align-self: stretch; }
+#banner .panel { padding: 28px 40px; margin-top: 8px; }
+#banner img { width: 1440px; height: auto; display: block; }
+#banner .foot { margin-top: auto; width: 100%; display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 32px; color: var(--ink2); padding-top: 18px; border-top: 2px solid var(--ink); }
+#banner .foot .mono { font-size: 24px; color: var(--mute); }
+
+/* 2 contest */
+.facts { display: flex; flex-direction: column; flex: 1; }
+.fact { display: grid; grid-template-columns: 96px 1fr; gap: 20px; padding: 22px 0; border-top: 2px solid var(--line); }
+.fact:first-child { border-top: 0; padding-top: 0; }
+.fact .k { font: 600 30px var(--mono); color: var(--red); }
+.chips { display: flex; gap: 16px; margin-top: 18px; }
+.chip { font: 500 26px var(--mono); padding: 10px 18px; border: 2px solid var(--ink); border-radius: 4px; background: var(--panel); }
+
+/* 3 scoring */
+.steps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; flex: 1; }
+.steps .panel { padding: 36px 36px 32px; display: flex; flex-direction: column; gap: 18px; }
+.steps .k { font: 600 26px var(--mono); color: var(--red); margin: 0; }
+.steps h3 { font: 700 42px/1.15 var(--sans); margin: 0; }
+.pts { display: grid; grid-template-columns: 1fr auto auto; gap: 8px 30px; font-size: 30px; margin-top: auto; }
+.pts span:nth-child(3n+2), .pts span:nth-child(3n) { text-align: right; font-family: var(--mono); }
+.pts .h { font: 500 22px var(--mono); color: var(--mute); }
+.pts .tot { font-weight: 700; border-top: 2px solid var(--ink); padding-top: 8px; }
+.big { font: 600 120px/1 var(--mono); color: var(--red); margin: 6px 0 0; letter-spacing: -2px; }
+
+/* 4 strategy comparison */
+.ours { display: flex; gap: 28px; align-items: center; padding: 22px 30px; margin-bottom: 22px; border-left: 10px solid var(--red); }
+.ours .mono { font-size: 30px; font-weight: 600; color: var(--red); white-space: nowrap; }
+.cmp { width: 100%; border-collapse: collapse; font-size: 29px; }
+.cmp th { white-space: nowrap; font: 500 22px var(--mono); color: var(--mute); text-align: left; padding: 0 16px 10px; border-bottom: 2px solid var(--ink); }
+.cmp td { padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; color: var(--ink2); }
+.cmp td:first-child { font: 600 28px var(--mono); color: var(--ink); white-space: nowrap; }
+.cmp td.n { font-family: var(--mono); text-align: right; color: var(--ink); width: 110px; }
+.cmp tr.weak td { background: #f6e3e1; }
+.bar { display: flex; align-items: center; gap: 16px; }
+.bar i { display: block; height: 22px; background: var(--ink); border-radius: 2px; }
+.weak .bar i { background: var(--red); }
+.bar span { font: 600 28px var(--mono); min-width: 40px; }
+
+
+/* 4: two frames, strategy points | part costs */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; flex: 1; min-height: 0; }
+.fr { padding: 26px 30px 24px; display: flex; flex-direction: column; }
+.fh { display: flex; justify-content: space-between; align-items: baseline; font: 600 24px var(--mono); color: var(--red); margin: 0 0 14px; }
+.fh span + span { font-weight: 400; font-size: 20px; color: var(--mute); }
+.fr .cmp { font-size: 24px; }
+.fr .cmp th { font-size: 18px; padding: 0 10px 8px; }
+.fr .cmp td { padding: 8px 10px; }
+.fr .cmp td:first-child { font: inherit; white-space: normal; }
+.sn, .sn2 { display: block; font: 600 25px var(--mono); color: var(--ink); }
+.sn2 { font-family: var(--sans); font-weight: 600; }
+.sd { display: block; font-size: 19px; color: var(--mute); line-height: 1.25; }
+.fr .cmp td.n { width: auto; font-size: 25px; }
+.fr .cmp tr.me td { background: #f6e3e1; }
+.fr .cmp tr.me .sn { color: var(--red); }
+.fr .bar i { height: 20px; }
+.fr .cmp tr.me .bar i { background: var(--red); }
+.fr .bar span { font-size: 25px; }
+.cost .bar i { background: #2e7d5b; }
+.cost td.old { color: var(--mute); text-decoration: line-through; text-decoration-color: rgba(106,112,120,.5); }
+.cost tr.tot td { border-top: 2px solid var(--ink); border-bottom: 0; font-weight: 700; color: var(--ink); font-size: 26px; padding-top: 10px; }
+.cost tr.tot td.n { text-decoration: none; }
+.cost tr.tot .red { font: 700 30px var(--mono); }
+
+#chienthuat { padding-bottom: 40px !important; }
+#chienthuat .top { margin-bottom: 24px; }
+#chienthuat .fh { margin-bottom: 8px; }
+#chienthuat .fh span + span { font-size: 18px; }
+#chienthuat .t { font-size: 58px; margin-bottom: 20px !important; }
+.fr .cmp td.n, .fr .bar span { white-space: nowrap; }
+.fr .cmp:not(.cost) td { padding: 12px 10px; }
+.cost td { padding: 5px 10px !important; }
+.cost .sn2 { font-size: 23px; }
+.cost .sd { font-size: 17px; line-height: 1.15; }
+
+/* 5 video: two tasks side by side */
+.vtwo { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.vf { padding: 18px 20px 18px; display: flex; flex-direction: column; gap: 12px; }
+.vf .fh { display: flex; justify-content: space-between; align-items: baseline; font: 600 26px var(--mono); color: var(--red); margin: 0; }
+.vf .fh span + span { font-weight: 400; font-size: 20px; color: var(--mute); }
+.vf video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 4px; display: block; }
+.vf .now { font-size: 30px; font-weight: 600; margin: 0; min-height: 42px; }
+.vf .now b { color: var(--red); margin-right: 10px; }
+.vf .seg { display: flex; gap: 6px; }
+.vf .seg button { all: unset; cursor: pointer; flex: 1; height: 10px; border-radius: 2px; background: var(--line); position: relative; overflow: hidden; }
+.vf .seg button.done { background: var(--ink2); }
+.vf .seg button.on { background: var(--line); }
+.vf .seg button.on i { position: absolute; inset: 0 auto 0 0; background: var(--red); }
+.vf .res { font-size: 26px; color: var(--ink2); margin: 2px 0 0; padding-top: 12px; border-top: 2px solid var(--line); }
+.vf .res b { color: var(--ink); }
+
+/* 6 link */
+.go { display: flex; align-items: center; justify-content: space-between; gap: 40px; text-decoration: none;
+  background: var(--red); color: #fff !important; border-radius: 6px; padding: 28px 48px; }
+.go:hover { background: var(--redd); }
+.go h3 { font: 700 54px/1.1 var(--sans); margin: 0; }
+.go p { font-size: 28px; line-height: 1.4; margin: 10px 0 0; color: #fde4e2; }
+.go .arr { font: 600 100px/1 var(--mono); }
+.go .url { font: 500 24px var(--mono); color: #fde4e2; margin-top: 14px; }
+.grp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 28px; }
+.g { padding: 20px 26px; display: flex; flex-direction: column; gap: 8px; border-left: 10px solid var(--c); }
+.g h3 { font: 700 34px/1.1 var(--sans); margin: 0; }
+.g p { font-size: 25px; line-height: 1.35; color: var(--ink2); margin: 0; }
+.g p b { color: var(--ink); font-family: var(--mono); }
+.g .lk { display: flex; gap: 10px; margin-top: auto; padding-top: 6px; }
+.g .lk a { font: 600 22px var(--mono); text-decoration: none; color: #fff !important; background: var(--c); border-radius: 4px; padding: 6px 16px; }
+.g .lk a:hover { filter: brightness(1.15); }
+.sec { display: flex; gap: 20px; margin-top: auto; padding-top: 22px; }
+.sec a { font: 500 24px var(--mono); text-decoration: none; color: var(--ink) !important; border: 2px solid var(--ink); border-radius: 4px; padding: 10px 22px; background: var(--panel); }
+.sec a:hover { background: var(--ink); color: #fff !important; }
+
+/* viewer controls in the light theme */
+#hud { font-family: var(--sans); background: rgba(251,250,247,.94); color: var(--ink); border-color: var(--line); }
+#hud button, #hud a { background: #fff; border: 1px solid var(--line); }
+#hud button:hover, #hud a:hover { background: var(--ink); color: #fff; }
+#hud #b3d { background: var(--red); color: #fff; border-color: var(--red); }
+#notes { font-family: var(--sans); }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section id="banner" lang="vi">
+<div class="top"><span>ABU ROBOCON 2027 · VÒNG Ý TƯỞNG</span><span><b>01</b> / 06</span></div>
+<div class="panel tick in"><img src="img/banner.jpg" alt="Banner ABU Robocon 2027, Solo, Indonesia: chữ ROBOCON 2027 giữa bốn robot linh vật đỏ và xanh"></div>
+<div class="foot in" style="--i:2;"><span><b>Robot TR và BR</b> · [Tên đội] · [Trường]</span><span class="mono">SOLO · INDONESIA · 2027</span></div>
+</section>
+
+<section id="robocon" lang="vi">
+<div class="top"><span>ABU ROBOCON 2027 · VÒNG Ý TƯỞNG</span><span><b>02</b> / 06</span></div>
+<p class="eye">// 01 CUỘC THI VÀ ĐỀ BÀI</p>
+<h2 class="t">Sân ba tầng, mỗi đội hai robot, trận 180 s</h2>
+<div style="display:flex; gap:56px; flex:1;">
+<div class="facts">
+<div class="fact in" style="--i:0;"><span class="k">ABU</span><p class="b"><b>Cuộc thi robot của sinh viên châu Á – Thái Bình Dương</b>, từ năm 2002. Mỗi năm nước chủ nhà ra một đề mới.</p></div>
+<div class="fact in" style="--i:1;"><span class="k">2027</span><p class="b">Solo, Indonesia. Đề <b>The Pursuit of Mustika Nusantara</b>: xây tháp khối, đưa Mustika lên trụ giữa.</p></div>
+<div class="fact in" style="--i:2;"><span class="k">SÂN</span><p class="b"><b>11 × 11 m</b>: mặt sân, bục L1 cao 0,6 m, bục L2 cao 0,9 m. L2 chỉ có cầu thang.</p></div>
+<div class="fact in" style="--i:3;"><span class="k">TR</span><p class="b"><b>Robot chở</b>, người lái. Gắp khối dưới sân, mang lên L1.</p></div>
+<div class="fact in" style="--i:4;"><span class="k">BR</span><p class="b"><b>Robot xây</b>, tự động hoàn toàn. Xây tháp, leo lên L2.</p></div>
+</div>
+<div style="flex:none; width:780px; display:flex; flex-direction:column;">
+<div class="panel tick in" style="--i:1; padding:10px;"><img src="img/san.jpg" alt="Sân Robocon 2027 dựng trong mô phỏng: mặt sân, bục L1, bục L2 với trụ Mustika, dốc, cầu thang và lưới khối Trời" style="width:756px; height:542px; object-fit:cover; display:block;"></div>
+<p class="sm mono" style="margin-top:12px;">Sân dựng trong Isaac Sim theo bộ luật v1.1</p>
+<div class="chips in" style="--i:5;"><span class="chip">≤ 0,7 m xuất phát</span><span class="chip">≤ 50 kg</span><span class="chip">≤ 24 V</span></div>
+</div>
+</div>
+</section>
+
+<section id="luat" lang="vi">
+<div class="top"><span>ABU ROBOCON 2027 · VÒNG Ý TƯỞNG</span><span><b>03</b> / 06</span></div>
+<p class="eye">// 02 CÁCH GHI ĐIỂM</p>
+<h2 class="t">Xây tháp, đạt Mandate, rồi mới được đặt Mustika</h2>
+<div class="steps">
+<div class="panel in" style="--i:0;">
+<p class="k">BƯỚC 1</p>
+<h3>Xây tháp ba tầng</h3>
+<p class="b">Đất, Đất, rồi Trời với mặt màu đội lên trên. Trên L2 điểm gấp đôi.</p>
+<div class="pts">
+<span class="h">TẦNG</span><span class="h">L1</span><span class="h">L2</span>
+<span>Khối Đất 1</span><span>10</span><span>20</span>
+<span>Khối Đất 2</span><span>20</span><span>40</span>
+<span>Khối Trời</span><span>40</span><span>80</span>
+<span class="tot">Cả tháp</span><span class="tot">70</span><span class="tot">140</span>
+</div>
+</div>
+<div class="panel in" style="--i:1;">
+<p class="k">BƯỚC 2</p>
+<h3>Sanctuary Mandate</h3>
+<p class="b"><b>≥ 2 tháp hoàn chỉnh</b>, trong đó ≥ 1 tháp ở ô dùng chung.</p>
+<p class="b">Đạt rồi thì giữ đến hết trận.</p>
+<p class="b" style="margin-top:auto;">Chưa có Mandate thì <b class="red">không được</b> đặt Mustika.</p>
+</div>
+<div class="panel tick in" style="--i:2;">
+<p class="k">BƯỚC 3</p>
+<h3>Mustika lên trụ giữa</h3>
+<p class="big">250</p>
+<p class="b">điểm, gần bằng hai tháp L2. Trụ ở trên L2, nên BR phải leo lên tầng cao nhất.</p>
+</div>
+</div>
+<p class="sm" style="margin-top:24px;">Bộ luật ABU Robocon 2027 v1.1 (8/2026), điều 3.6.1, 4.5.1, 8.1–8.5. Mỗi khối chuyển qua vùng giao được thêm 5 điểm.</p>
+</section>
+
+<section id="chienthuat" lang="vi">
+<div class="top"><span>ABU ROBOCON 2027 · VÒNG Ý TƯỞNG</span><span><b>04</b> / 06</span></div>
+<p class="eye">// 03 CHIẾN THUẬT VÀ CHI PHÍ</p>
+<h2 class="t" style="margin-bottom:26px;">Chiến thuật nhiều điểm nhất, linh kiện rẻ nhất</h2>
+<div class="two">
+<div class="panel tick fr in" style="--i:0;">
+<p class="fh"><span>A · ĐIỂM THEO CHIẾN THUẬT</span><span>280 trận mỗi dòng</span></p>
+<table class="cmp">
+<tr><th>CHIẾN THUẬT</th><th>ĐIỂM TRUNG BÌNH</th><th style="text-align:right;">THẮNG</th><th style="text-align:right;">MUSTIKA</th></tr>
+<tr class="me"><td><span class="sn">Mandate</span><span class="sd">Đội mình: 2 tháp Mandate trước, Mustika cuối</span></td><td><div class="bar"><i style="width:264px;"></i><span>352</span></div></td><td class="n">76 %</td><td class="n">74 %</td></tr><tr><td><span class="sn">Balanced</span></td><td><div class="bar"><i style="width:163px;"></i><span>217</span></div></td><td class="n">58 %</td><td class="n">0 %</td></tr><tr><td><span class="sn">L1-First</span></td><td><div class="bar"><i style="width:158px;"></i><span>210</span></div></td><td class="n">39 %</td><td class="n">3 %</td></tr><tr><td><span class="sn">Hybrid</span></td><td><div class="bar"><i style="width:156px;"></i><span>208</span></div></td><td class="n">39 %</td><td class="n">2 %</td></tr><tr><td><span class="sn">L2-Rush</span></td><td><div class="bar"><i style="width:154px;"></i><span>205</span></div></td><td class="n">46 %</td><td class="n">0 %</td></tr><tr><td><span class="sn">No-Mustika</span></td><td><div class="bar"><i style="width:154px;"></i><span>205</span></div></td><td class="n">40 %</td><td class="n">0 %</td></tr><tr><td><span class="sn">Sniper</span></td><td><div class="bar"><i style="width:151px;"></i><span>201</span></div></td><td class="n">20 %</td><td class="n">0 %</td></tr>
+</table>
+<p class="sm" style="margin-top:auto;">Monte Carlo, có lỗi ngẫu nhiên. Các lối chơi khác chưa được tinh chỉnh cho robot này như Mandate.</p>
+</div>
+<div class="panel fr in" style="--i:1;">
+<p class="fh"><span>B · GIÁ TỪNG BỘ PHẬN</span><span>triệu đồng, cả TR và BR</span></p>
+<table class="cmp cost">
+<tr><th>BỘ PHẬN · CHỌN LOẠI RẺ</th><th style="text-align:right;">ĐẦY ĐỦ</th><th>RẺ NHẤT</th></tr>
+<tr><td><span class="sn2">Động cơ bánh</span><span class="sd">8 × M3508 + C620 (giữ nguyên)</span></td><td class="n old">44,4</td><td><div class="bar c"><i style="width:151px;"></i><span>44,4</span></div></td></tr><tr><td><span class="sn2">Bánh mecanum, hộp côn</span><span class="sd">Bánh nhôm phổ thông</span></td><td class="n old">18,8</td><td><div class="bar c"><i style="width:44px;"></i><span>12,8</span></div></td></tr><tr><td><span class="sn2">Động cơ cơ cấu</span><span class="sd">DC 775, GA37, PG36, trục vít tự hãm</span></td><td class="n old">49,9</td><td><div class="bar c"><i style="width:42px;"></i><span>12,3</span></div></td></tr><tr><td><span class="sn2">Khung, gia công</span><span class="sd">Nhôm 2020/2040, cắt laser tấm phẳng</span></td><td class="n old">31,0</td><td><div class="bar c"><i style="width:82px;"></i><span>24,0</span></div></td></tr><tr><td><span class="sn2">Ray, đai, puli, chân leo</span><span class="sd">Ray MGN12 phổ thông</span></td><td class="n old">24,9</td><td><div class="bar c"><i style="width:46px;"></i><span>13,5</span></div></td></tr><tr><td><span class="sn2">Khí nén</span><span class="sd">Airtac thay SMC</span></td><td class="n old">21,8</td><td><div class="bar c"><i style="width:27px;"></i><span>8,0</span></div></td></tr><tr><td><span class="sn2">Cảm biến, máy tính</span><span class="sd">RPLIDAR C1, bánh đo + IMU, Pi 5</span></td><td class="n old">27,3</td><td><div class="bar c"><i style="width:29px;"></i><span>8,4</span></div></td></tr><tr><td><span class="sn2">Mạch, pin, an toàn</span><span class="sd">STM32 tự làm, LiPo 6S, E-stop</span></td><td class="n old">29,4</td><td><div class="bar c"><i style="width:70px;"></i><span>20,7</span></div></td></tr><tr><td><span class="sn2">Dùng chung</span><span class="sd">Sạc, dự phòng, dụng cụ</span></td><td class="n old">26,8</td><td><div class="bar c"><i style="width:67px;"></i><span>19,8</span></div></td></tr>
+<tr class="tot"><td>Tổng, cộng 10 % phát sinh</td><td class="n old">≈ 302</td><td><span class="red">≈ 180</span></td></tr>
+</table>
+<p class="sm" style="margin-top:auto;">Ước tính 07/12/2026, chưa có báo giá thật.</p>
+</div>
+</div>
+</section>
+
+<section id="video" lang="vi">
+<div class="top"><span>ABU ROBOCON 2027 · VÒNG Ý TƯỞNG</span><span><b>05</b> / 06</span></div>
+<p class="eye">// 04 VIDEO MÔ PHỎNG</p>
+<h2 class="t" style="margin-bottom:24px;">Hai nhiệm vụ chính, chiếu song song</h2>
+<div class="vtwo">
+<div class="panel tick vf in" data-task="thap" style="--i:0;">
+<p class="fh"><span>NHIỆM VỤ 1 · XÂY THÁP</span><span>TR gắp, BR xây · 5 bước</span></p>
+<video muted playsinline preload="auto" poster="img/poster.jpg"></video>
+<p class="now"><b class="mono">1/5</b> <span></span></p>
+<div class="seg"></div>
+<p class="res"><b class="mono">28/28</b> khối đặt đúng ô · <b class="mono">2/2</b> khối Trời đúng màu</p>
+</div>
+<div class="panel vf in" data-task="mustika" style="--i:1;">
+<p class="fh"><span>NHIỆM VỤ 2 · MUSTIKA</span><span>TR trao, BR đặt · 4 bước</span></p>
+<video muted playsinline preload="auto" poster="img/poster.jpg"></video>
+<p class="now"><b class="mono">1/4</b> <span></span></p>
+<div class="seg"></div>
+<p class="res">Mandate <b class="mono">128,8 s</b> → Mustika lên trụ <b class="mono red">176 s</b></p>
+</div>
+</div>
+<p class="sm" style="margin-top:auto;">Isaac Sim, thiết kế v11, đội đỏ. Cận cảnh chiếu chậm 0,5×; bấm một bước để xem lại. <a href="../video/tran_day_du_v11.webm" target="_blank" class="mono" style="color:var(--red);">Xem cả trận 180 s ↗</a></p>
+</section>
+
+<section id="lienket" lang="vi">
+<div class="top"><span>ABU ROBOCON 2027 · VÒNG Ý TƯỞNG</span><span><b>06</b> / 06</span></div>
+<p class="eye">// 05 BÁO CÁO CHI TIẾT</p>
+<h2 class="t" style="margin-bottom:30px;">Từng cơ cấu, trên mô hình 3D của hai robot</h2>
+<a class="go in" href="../index.html">
+<div><h3>Mở báo cáo chi tiết từng cơ cấu</h3>
+<p>Bấm vào robot để tách rời cơ cấu. Rê chuột xem tên, bấm để xem công dụng, lý do chọn và video.</p></div>
+<span class="arr">→</span>
+</a>
+<div class="grp">
+<div class="panel g in" style="--i:1; --c:#2f6c9a;"><h3>Di chuyển</h3><p><b>TR</b> chở khối lên dốc L1. <b>BR</b> tới đúng từng ô.</p>
+<div class="lk"><a href="../index.html#tr-tach-nhom-dichuyen">TR</a><a href="../index.html#br-tach-nhom-dichuyen">BR</a></div></div>
+<div class="panel g in" style="--i:2; --c:#2e7d5b;"><h3>Leo bậc</h3><p><b>BR</b> leo 2 bậc từ L1 lên L2.</p>
+<div class="lk"><a href="../index.html#br-tach-nhom-leo">BR</a></div></div>
+<div class="panel g in" style="--i:3; --c:#a0670f;"><h3>Nâng hạ</h3><p><b>TR</b> đặt cột xuống vùng giao. <b>BR</b> đưa cột lên ô.</p>
+<div class="lk"><a href="../index.html#tr-tach-nhom-nang">TR</a><a href="../index.html#br-tach-nhom-nang">BR</a></div></div>
+<div class="panel g in" style="--i:4; --c:#c4511c;"><h3>Kẹp khối</h3><p><b>TR</b> ôm khối khi lên dốc. <b>BR</b> xoay khối Trời đúng màu.</p>
+<div class="lk"><a href="../index.html#tr-tach-nhom-kep">TR</a><a href="../index.html#br-tach-nhom-kep">BR</a></div></div>
+<div class="panel g in" style="--i:5; --c:#6a4c9c;"><h3>Mustika</h3><p><b>TR</b> thả vào cốc BR. <b>BR</b> đặt lên trụ giữa.</p>
+<div class="lk"><a href="../index.html#tr-tach-nhom-mustika">TR</a><a href="../index.html#br-tach-nhom-mustika">BR</a></div></div>
+<div class="panel g in" style="--i:6; --c:#56606b;"><h3>Điện và điều khiển</h3><p><b>TR</b> nhận lệnh người lái. <b>BR</b> tự định vị.</p>
+<div class="lk"><a href="../index.html#tr-tach-nhom-dien">TR</a><a href="../index.html#br-tach-nhom-dien">BR</a></div></div>
+</div>
+<div class="sec">
+<a href="../index.html#thuyet-trinh-1">Chế độ thuyết trình 6 nhóm</a>
+<a href="../slide/">Bộ slide đầy đủ 22 trang</a>
+</div>
+</section>
+
+</div>
+
+<div id="notes"></div>
+<div id="hud">
+  <a id="b3d" href="../index.html" title="Báo cáo chi tiết, mô hình 3D (phím M)">Báo cáo chi tiết</a>
+  <button id="bPrev" title="Slide trước (←)">‹</button>
+  <span id="pg"></span>
+  <button id="bNext" title="Slide sau (→)">›</button>
+  <button id="bNotes" title="Ghi chú người nói (N)">Ghi chú</button>
+  <button id="bPres" title="Cửa sổ người nói (P)">Người nói</button>
+  <button id="bFull" title="Toàn màn hình (F)">⛶</button>
+</div>
+
+<script>
+window.DECK_CHANNEL = 'robocon-mo-dau';
+DECK = {
+  titles: ['Banner ABU Robocon 2027', 'Sân ba tầng, mỗi đội hai robot, trận 180 s', 'Xây tháp, đạt Mandate, rồi mới được đặt Mustika',
+    'Chiến thuật nhiều điểm nhất, linh kiện rẻ nhất', 'Video: hai nhiệm vụ chiếu song song', 'Báo cáo chi tiết từng cơ cấu'],
+  notes: [
+    'Chào hội đồng. Đội em trình bày ý tưởng hai robot TR và BR cho ABU Robocon 2027 ở Solo, Indonesia.',
+    'ABU Robocon là cuộc thi robot của sinh viên châu Á – Thái Bình Dương, tổ chức từ năm 2002. Đề 2027 là The Pursuit of Mustika Nusantara. Sân có ba tầng; lên L2 chỉ có cầu thang. Mỗi đội có TR do người lái điều khiển và BR tự động hoàn toàn.',
+    'Tháp gồm hai khối Đất và một khối Trời đúng màu đội, trên L2 được gấp đôi. Có 2 tháp, trong đó 1 tháp ở ô chung, là đạt Sanctuary Mandate; chỉ khi đó mới được đặt Mustika, 250 điểm. Số điểm theo luật v1.1, cần đối chiếu bản luật mới nhất.',
+    'Khung A: mô phỏng Monte Carlo, mỗi chiến thuật gặp đủ 7 lối chơi, 40 trận mỗi cặp, có lỗi ngẫu nhiên. Mandate được trung bình 352 điểm, thắng 76 % và đặt được Mustika 74 % số trận; các lối chơi khác khoảng 200–217 điểm vì hầu như không kịp Mandate nên không có Mustika 250 điểm. Lưu ý: bộ lập kế hoạch được tinh chỉnh cho Mandate, nên khoảng cách thật có thể nhỏ hơn. Khung B: bản tối giản khoảng 180 triệu cho cả hai robot, thay vì khoảng 302 triệu. Chỉ giữ M3508 ở bánh; các cơ cấu chậm dùng động cơ DC có encoder, khí nén Airtac, LiDAR rẻ và Raspberry Pi. Rẻ hơn nữa (thay cả bánh, khoảng 150 triệu) thì robot chậm đi và có thể không kịp Mustika.',
+    'Hai khung chiếu song song và tự lặp lại. Khung trái là nhiệm vụ xây tháp: TR gắp khối Trời và cột khối Đất, đặt xuống vùng giao; BR nhận cột và đặt lên ô tầng 2. Khung phải là nhiệm vụ Mustika: TR gắp và trao Mustika vào cốc BR, BR leo 2 bậc lên L2 và đặt lên trụ giữa lúc 176 s. Bấm vạch dưới video để xem lại một bước. Đây là mô phỏng thiết kế v11; robot đi theo kế hoạch định sẵn và kẹp được gắn cứng, nên chứng minh hình học và trình tự, chưa phải lực kẹp.',
+    'Bấm nút đỏ để mở báo cáo chi tiết trên mô hình 3D. Mỗi ô bên dưới mở thẳng một nhóm cơ cấu của TR hoặc BR. Phím M cũng mở trang này.'
+  ]
+};
+
+// video slide: each frame plays its task as a list of clips [file, start s, end s, label] and loops
+const CLIPS = {
+  thap: [['gap_khoi_troi_v11', 0, 9.4, 'TR gắp khối Trời, chữ T hạ ôm khối'],
+         ['can_canh_v11', 45.5, 54.5, 'TR kẹp cột hai khối Đất'],
+         ['can_canh_v11', 60.5, 69.5, 'TR đặt cột xuống vùng giao trên L1'],
+         ['can_canh_v11', 99.2, 107, 'BR nhận cột, hai má căn giữa'],
+         ['can_canh_v11', 111.2, 121, 'BR đặt cột lên ô tầng 2']],
+  mustika: [['can_canh_v11', 167.2, 176, 'TR gắp Mustika bằng tay 4 ngón'],
+            ['can_canh_v11', 185.2, 194, 'TR thả Mustika vào cốc của BR'],
+            ['can_canh_v11', 212, 222.6, 'BR leo 2 bậc lên L2, tới trụ giữa'],
+            ['can_canh_v11', 223.5, 235.7, 'BR đặt Mustika lên trụ giữa']]
+};
+const PLAYERS = [...document.querySelectorAll('#video .vf')].map(box => {
+  const L = CLIPS[box.dataset.task], v = box.querySelector('video');
+  const now = box.querySelector('.now'), seg = box.querySelector('.seg');
+  const bars = L.map((c, i) => { const b = document.createElement('button'); b.title = c[3]; b.innerHTML = '<i></i>';
+    b.onclick = () => { go(i); b.blur(); }; seg.appendChild(b); return b; });
+  let k = 0, live = false;
+  function go(i) {
+    k = (i + L.length) % L.length;
+    const [f, a] = L[k], src = '../video/' + f + '.webm';
+    now.querySelector('b').textContent = (k + 1) + '/' + L.length;
+    now.querySelector('span').textContent = L[k][3];
+    bars.forEach((b, j) => { b.className = j < k ? 'done' : j === k ? 'on' : ''; b.firstChild.style.width = '0'; });
+    if (!v.src.endsWith('/' + f + '.webm')) { v.src = src; v.addEventListener('loadedmetadata', () => { v.currentTime = a; if (live) v.play().catch(() => {}); }, {once: true}); }
+    else { v.currentTime = a; if (live) v.play().catch(() => {}); }
+  }
+  v.addEventListener('timeupdate', () => {
+    const [, a, e] = L[k];
+    bars[k].firstChild.style.width = Math.max(0, Math.min(100, (v.currentTime - a) / (e - a) * 100)) + '%';
+    if (v.currentTime >= e) go(k + 1);
+  });
+  v.addEventListener('ended', () => go(k + 1));
+  return { start() { live = true; go(0); }, stop() { live = false; v.pause(); } };
+});
+(() => {
+  const sec = document.getElementById('video');
+  new MutationObserver(() => PLAYERS.forEach(p => sec.classList.contains('on') ? p.start() : p.stop()))
+    .observe(sec, {attributes: true, attributeFilter: ['class']});
+  if (sec.classList.contains('on')) PLAYERS.forEach(p => p.start());
+})();
+</script>
+<script src="../slide/viewer.js"></script>
+</body>
+</html>

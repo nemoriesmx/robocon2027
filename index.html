@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot TR và BR</title>
+<meta name="claude:search" content="Trang trình diễn 3D hai robot TR và BR cho Robocon 2027. Bấm vào một robot để các cơ cấu tách rời ra như bản vẽ tách lớp có đánh số và đường dẫn; di chuột vào từng cơ cấu để xem ảnh phóng to của nó, bấm vào để xem nó dùng để làm gì, vì sao thiết kế như vậy, và mở video mô phỏng đúng đoạn. Nền sáng, lưới kỹ thuật, chữ IBM Plex.">
+<link rel="stylesheet" href="vendor/fonts/plex.css">
+<style>
+:root{color-scheme:light;--bg:#f3f1ec;--stage:#e9e7e2;--panel:#fbfaf7;--line:#d8d4cb;--line2:#e6e2da;--ink:#1b1e22;--ink2:#3a3f46;--mute:#6a7078;--red:#c8232a;--redd:#a51d23;
+  --sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--sans);line-height:1.15;margin:0;letter-spacing:-.01em}
+code{font-family:var(--mono);font-size:.92em}
+.kick{font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0}
+.kick.r{color:var(--red)}
+
+/* header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;padding:28px max(4vw,16px) 20px}
+.top h1{font-size:clamp(28px,3vw,38px);font-weight:600;margin-top:6px}
+.top nav{display:flex;gap:10px;align-items:center}
+.toslide{font:500 15px var(--sans);color:var(--ink);text-decoration:none;border:1px solid var(--ink);border-radius:4px;padding:9px 16px}
+.toslide:hover{background:var(--ink);color:#fff}
+
+/* stage */
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;border-block:1px solid var(--line);background:var(--stage)}
+.view{position:relative;height:min(78vh,800px);min-height:480px}
+canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas.hot{cursor:pointer}
+.cap{position:absolute;left:16px;top:14px;margin:0;font:400 12px/1.4 var(--mono);color:var(--mute);pointer-events:none}
+.fnbar{position:absolute;left:16px;right:16px;top:38px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:2}
+.fnbar .lead{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-right:4px}
+.fnbar button{min-height:32px;padding:0 12px;font-size:13px;display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.92)}
+.fnbar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font:400 14px var(--mono);pointer-events:none}
+#labels,#leaders{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#leaders{width:100%;height:100%}
+#leaders path{fill:none;stroke:#7d828a;stroke-width:1}
+#leaders circle{fill:#fff;stroke:#4a5058;stroke-width:1.2}
+#leaders .sel path,#leaders .hov path{stroke:var(--red);stroke-width:1.5}
+#leaders .sel circle,#leaders .hov circle{stroke:var(--red);fill:var(--red)}
+.lab{position:absolute;display:flex;align-items:baseline;gap:7px;padding:2px 8px;border-radius:3px;font:500 14px/1.5 var(--sans);color:var(--ink);white-space:nowrap;pointer-events:auto;cursor:pointer;background:rgba(243,241,236,.9);transition:opacity .2s}
+.lab .n{font:600 12px var(--mono);color:var(--gc,var(--mute))}
+.lab.L{transform:translate(-100%,-50%)}
+.lab.R{transform:translate(0,-50%)}
+.lab:hover,.lab.hov{color:var(--red)}
+.lab:hover .n,.lab.hov .n{color:var(--red)}
+.lab.sel{background:var(--red);color:#fff}
+.lab.sel .n{color:#ffd9da}
+.lab>i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--gc);align-self:center}
+.lab>span{display:flex;flex-direction:column;line-height:1.25;padding:2px 0}
+.lab b{font-weight:600;font-size:15px}
+.lab small{font:400 13px/1.3 var(--sans);color:var(--mute)}
+.lab:hover small,.lab.hov small{color:var(--red)}
+#tip .task,.why .task{font-weight:600;color:var(--ink);margin:0 0 8px}
+.tag{position:absolute;transform:translate(-50%,-100%);text-align:center;pointer-events:none;font:600 20px/1.1 var(--sans);color:var(--ink)}
+.tag small{display:block;font:400 12px var(--mono);color:var(--mute);margin-top:3px}
+
+.bar{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;background:#fff;overflow:hidden}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+button{font:500 14px var(--sans);min-height:40px;padding:0 15px;border-radius:4px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:#f1efea}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button.on,.seg button.on{background:var(--ink);color:#fff}
+.amt{display:flex;align-items:center;gap:10px;margin-left:auto;font:400 13px var(--mono);color:var(--mute);background:#fff;padding:0 12px;border-radius:4px;min-height:40px;border:1px solid var(--line)}
+.amt input{width:110px;accent-color:var(--ink)}
+
+/* side panel */
+aside{background:var(--panel);border-left:1px solid var(--line);padding:24px 26px;display:flex;flex-direction:column;gap:16px;max-height:min(78vh,800px);min-height:480px;overflow:auto}
+aside h2{font-size:24px;font-weight:600;margin-top:-6px}
+aside p{margin:0}
+#iText{color:var(--ink2)}
+.why{display:grid;gap:12px}
+.why h4,.sub{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin:0 0 4px}
+.why p{font-size:15px;color:var(--ink2)}
+.facts{margin:0;padding:0;list-style:none;border-top:1px solid var(--line2)}
+.facts:empty{display:none}
+.facts li{padding:7px 0;border-bottom:1px solid var(--line2);color:var(--ink2);font-size:14px}
+/* presentation mode: one function group per step, problem -> solution -> evidence -> risk, plus a judge question */
+.pres{display:grid;gap:12px}
+.pres .steps{display:flex;gap:4px}
+.pres .steps button{all:unset;cursor:pointer;flex:1;height:5px;border-radius:3px;background:var(--line)}
+.pres .steps button.on{background:var(--red)}
+.pres .steps button.done{background:#c9b8b3}
+.pres dl{margin:0;display:grid;gap:10px}
+.pres dt{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.pres dd{margin:2px 0 0;font-size:14px;line-height:1.55;color:var(--ink2)}
+.pres details{border:1px solid var(--line);border-radius:4px;padding:8px 10px;background:#fff}
+.pres summary{cursor:pointer;font-weight:600;font-size:14px}
+.pres details p{margin:8px 0 0;font-size:14px;line-height:1.55;color:var(--ink2)}
+.pres .nav{display:flex;gap:8px;align-items:center}
+.pres .nav button{min-height:36px;padding:0 14px}
+.pres .nav .x{margin-left:auto;color:var(--mute)}
+#bPres.on{background:var(--red);color:#fff;border-color:var(--red)}
+.vids{display:flex;flex-direction:column;gap:6px}
+.vids button{min-height:38px;padding:0 12px;font-size:14px;text-align:left;display:flex;gap:10px;align-items:center;justify-content:flex-start;background:#fff}
+.vids button b{color:var(--red);font-size:11px}
+.vids button .tm{margin-left:auto;color:var(--mute);font:400 12px var(--mono)}
+.vids button:hover{border-color:var(--red)}
+.novid{color:var(--mute);font-size:14px}
+#chips{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.fg ol{list-style:none;margin:2px 0 0 17px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.fg .gh{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;font:600 14px var(--sans);color:var(--ink);padding:2px 0}
+.fg .gh i,.fnbar i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gc);flex:none}
+.fg .gh:hover,.fg .gh.on{color:var(--red)}
+.fg .gh:focus-visible{outline:2px solid var(--red)}
+.parts button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:baseline;padding:5px 0;font-size:14px;color:var(--ink2);border-bottom:1px solid var(--line2)}
+.parts button .n{font:500 12px var(--mono);color:var(--gc,var(--mute))}
+.parts button:hover,.parts button.on{color:var(--red)}
+.parts button.on .n{color:var(--red)}
+.parts button:focus-visible{outline:2px solid var(--red)}
+.hint{color:var(--mute);font:400 12px/1.6 var(--mono);margin-top:auto !important}
+
+/* hover card: only an enlarged view of the mechanism; its purpose and design show on click, in the side panel */
+#tip{position:absolute;z-index:6;width:300px;background:#fff;color:var(--ink);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:4px;box-shadow:0 12px 32px rgba(20,24,30,.16);padding:10px 12px 10px;font-size:14px;line-height:1.45;display:none;pointer-events:none}
+#tip h3{font-size:16px;font-weight:600;margin:2px 0 8px}
+#tip canvas{display:block;width:276px;height:220px;border-radius:3px;background:#e9e7e2;cursor:default}
+#tip .more{color:var(--mute);font:400 11px var(--mono);margin-top:8px}
+
+/* video */
+dialog#vd{width:min(1100px,94vw);border:0;border-radius:6px;padding:0;background:#111316;color:#eee;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+dialog#vd::backdrop{background:rgba(20,22,26,.62)}
+#vd .vh{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px}
+#vd .vh b{font:600 16px var(--sans);flex:1}
+#vd .vh button{min-height:34px;background:#2a2e34;color:#eee;border-color:#3a4048}
+#vd video{display:block;width:100%;max-height:72vh;background:#000}
+#vd .vn{margin:0;padding:10px 18px 14px;color:#b9bec5;font-size:13px}
+
+/* results */
+.band{padding:clamp(28px,4vw,48px) max(4vw,16px)}
+.band h2{font-size:clamp(22px,2.2vw,28px);font-weight:600;margin-top:6px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:1px solid var(--ink);margin-top:20px}
+.res div{padding:16px 20px 16px 0;border-bottom:1px solid var(--line)}
+.res b{display:block;font:600 clamp(30px,3vw,40px)/1.1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.res b.r{color:var(--red)}
+.res span{display:block;color:var(--mute);font-size:14px;margin-top:6px;max-width:26ch}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px 48px;margin-top:32px}
+.roles h3{font-size:18px;font-weight:600}
+.roles ol{margin:10px 0 0;padding-left:22px;color:var(--ink2)}
+.roles li{margin:6px 0}
+.roles li::marker{font-family:var(--mono);color:var(--mute)}
+.note{color:var(--mute);font-size:14px;margin-top:16px;max-width:90ch}
+@media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);max-height:none;min-height:0}.view{height:64vh;min-height:400px}.amt{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.lab{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <p class="kick">Robocon 2027 · Hồ sơ kỹ thuật</p>
+    <h1>Robot TR và BR</h1>
+  </div>
+  <nav><a class="toslide" href="slide/" title="Bộ slide (phím S)">Bộ slide →</a></nav>
+</header>
+
+<section class="wrap">
+  <div class="view" id="view">
+    <canvas id="cv"></canvas>
+    <svg id="leaders" aria-hidden="true"></svg>
+    <div id="labels"></div>
+    <p class="cap" id="cap">Bấm vào robot để tách cơ cấu</p>
+    <div class="fnbar" id="fnbar" role="group" aria-label="Nhóm chức năng" style="display:none"></div>
+    <div id="tip" role="tooltip"></div>
+    <div id="load">Đang tải mô hình 3D…</div>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Chọn robot">
+        <button id="bTR">TR</button><button id="bBR">BR</button><button id="bAll" class="on">Cả hai</button>
+      </div>
+      <button id="bEx">Tách rời</button>
+      <button id="bSpin">Tự xoay</button>
+      <button id="bPres" title="Đi lần lượt qua 6 nhóm cơ cấu (phím T; PageDown / → để sang phần sau)">Thuyết trình</button>
+      <label class="amt" for="amt">độ tách <input id="amt" type="range" min="0" max="100" value="100"></label>
+    </div>
+  </div>
+  <aside id="info">
+    <p class="kick r" id="iWho">Hai robot của đội</p>
+    <h2 id="iName">Chọn một robot</h2>
+    <p id="iText"></p>
+    <div id="iMore"></div>
+    <ul class="facts" id="iFacts"></ul>
+    <div class="parts" id="parts"><p class="sub">Các nhóm chức năng</p><ol id="chips"></ol></div>
+    <p class="hint">1 = TR · 2 = BR · 0 = cả hai<br>Space = tách / lắp · ↑ ↓ = nhóm chức năng · ← → = cơ cấu<br>S = bộ slide · T = thuyết trình · kéo chuột để xoay, cuộn để phóng to</p>
+  </aside>
+</section>
+
+<dialog id="vd">
+  <div class="vh"><b id="vT"></b><button id="vX" type="button">Đóng ✕</button></div>
+  <video id="vV" controls playsinline preload="metadata"></video>
+  <p class="vn" id="vN"></p>
+</dialog>
+
+<section class="band">
+  <p class="kick">Isaac Sim 6.2 · trận v11d_l2r</p>
+  <h2>Kết quả mô phỏng vật lý</h2>
+  <div class="res">
+    <div><b>28/28</b><span>lần đặt khối đúng ô</span></div>
+    <div><b class="r">390–180</b><span>điểm khối đỏ – xanh, đo từ vị trí khối cuối trận (chưa tính Mustika)</span></div>
+    <div><b>0</b><span>va chạm, vi phạm luật, lỗi thao tác</span></div>
+    <div><b>176 s</b><span>Mustika lên trụ giữa</span></div>
+    <div><b>180/200</b><span>mm má TR ôm khối Trời (bản cũ 75)</span></div>
+  </div>
+  <p class="note">Đội đỏ chiến thuật Mandate gặp đội xanh L2-Rush, kế hoạch định sẵn, định vị lý tưởng. Khối đang kẹp được gắn cứng vào má, nên độ chắc của cú kẹp là số hình học, chưa phải đo thực.</p>
+  <div class="roles">
+    <div><h3>TR làm gì</h3><ol>
+      <li>Gắp khối Trời ở cột ngoài của lưới 5×5, chữ T hạ xuống để ôm gần hết chiều cao khối.</li>
+      <li>Kẹp cột hai khối Đất, đi dốc lên L1 và đặt cột ở vùng chuyển giao.</li>
+      <li>Gắp Mustika bằng tay 4 ngón và thả vào cốc của BR.</li></ol></div>
+    <div><h3>BR làm gì</h3><ol>
+      <li>Nhận cột từ TR và đặt lên các ô tầng 2.</li>
+      <li>Giữ khối Trời bằng hai đĩa lăn, xoay khối để đúng màu đội.</li>
+      <li>Leo cầu thang lên L2 bằng 4 chân trục vít, đặt Mustika lên trụ giữa.</li></ol></div>
+  </div>
+</section>
+
+<script src="vendor/three/three.min.js"></script>
+<script src="vendor/three/GLTFLoader.js"></script>
+<script src="vendor/three/OrbitControls.js"></script>
+<script src="vendor/three/RoomEnvironment.js"></script>
+<script>
+{
+const ease = x => x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
+// ---------- content: name (n), short text (t), facts (f); purpose (m), why (w), videos (v)
+const P = {
+  frame: {n: 'Khung đế', t: 'Khung gọn bản v12: hai ray dọc, ray trước, ray sau và bốn thanh ngang cùng một mặt phẳng, bằng nhôm 2020 cắt thẳng và bắt vít. Chỉ thêm nhôm ở chỗ chịu lực.',
+    f: {TR: ['Kích thước lúc xuất phát 0,69 × 0,69 × 0,685 m', 'Khoảng 4,2 m nhôm 2020 (trước 5,6 m)', 'Giá kẹp động cơ bánh bằng nhôm'], BR: ['Kích thước lúc xuất phát 0,69 × 0,69 × 0,685 m', 'Khoảng 4,3 m nhôm 2020 (trước 5,0 m)', 'Giá kẹp động cơ bánh bằng nhôm']}},
+  wheel: {n: 'Bánh mecanum', t: 'Bốn bánh mecanum 152 mm, mỗi bánh một động cơ M3508 qua hộp côn. Robot đi ngang được để căn má kẹp thẳng vào khối và cột.',
+    f: ['4 động cơ M3508 + bộ điều tốc C620', 'Đã kiểm lực kéo trên dốc 9,7°']},
+  elec: {n: 'Điện và khí nén', t: 'Pin LiPo 6S, mạch STM32 nối CAN, nút dừng khẩn cấp, ba chai khí PET, van giảm áp và cụm van điện từ.',
+    f: ['Kẹp khí nén vẫn giữ áp khi bấm dừng khẩn cấp', 'Camera trên cột nâng bên phải; BR có thêm LiDAR để tự định vị']},
+  mast: {n: 'Cột nâng hai tầng', t: 'Nâng kiểu cascade: tầng 2 và bàn nâng chạy chung một đai, một động cơ. Hai cột 2040 có ke góc ở chân và hai thanh chống chéo về thanh sàn phía sau.',
+    f: {TR: ['Bàn nâng đi 0–0,55 m', 'Tầng 2 đi 0–0,28 m'], BR: ['Bàn nâng đi 0–0,78 m', 'Tầng 2 đi 0–0,39 m']}},
+  carriage: {n: 'Bàn nâng và ray má', t: 'Ray nhôm 2020 mang hai má kẹp. Mỗi má có đai và động cơ riêng, nên vừa kẹp vừa lệch tâm được, không cần bàn trượt ngang.',
+    f: ['Lệch tâm kẹp ±100 mm', 'Hai động cơ đai, một cho mỗi má']},
+  jaw: {n: 'Má kẹp', t: 'Má chữ T nằm ngang bằng nhôm 2020, thanh dọc 200 mm, dán EVA. Hai má kẹp được cả cột hai khối Đất và khối Trời.',
+    f: {TR: ['Hành trình 100 mm mỗi bên', 'Chạy 0,30 m/s, giữ kẹp 0,25 s rồi mới nhấc'], BR: ['Hành trình 110 mm mỗi bên', 'Má trái mang động cơ đĩa lăn']}},
+  tee: {n: 'Thanh trượt chữ T', t: 'Mới ở bản v11. Ray MGN9 dọc trên con trượt má, xi lanh Ø16 hạ chữ T xuống 100 mm khi gắp khối Trời, nâng lên khi gắp khối Đất.',
+    f: ['Má ôm 180/200 mm chiều cao khối Trời (trước: 75 mm)', 'Xi lanh có van tiết lưu, 0,40 m/s', 'Hai bên dùng chung một van']},
+  roll: {n: 'Đĩa lăn', t: 'Hai đĩa Ø110 trên hai má giữ khối Trời ở giữa khối. Đĩa bên trái có động cơ, xoay khối để đưa mặt đúng màu đội lên trên.',
+    f: ['Đĩa nhô hơn EVA 5 mm', 'Xoay được ±200°']},
+  arm: {n: 'Tay xoay', t: 'Đưa tay gắp Mustika từ chỗ gập trên thân ra phía trước. Đai cân bằng giữ tay gắp luôn nằm ngang khi tay xoay.',
+    f: ['Gập gọn trên thân khi xuất phát', 'Một động cơ hộp số ở vai']},
+  claw: {n: 'Tay gắp Mustika 4 ngón', t: 'Bốn ngón đặt chéo, một xi lanh kéo cả bốn qua cơ cấu nối. Ngón ôm quả bóng từ bốn phía dưới đường xích đạo và tự định tâm.',
+    f: ['Mở 16°, bắt được bóng lệch tới 20 mm', 'TR và BR dùng chung mô-đun này']},
+  cup: {n: 'Cốc nhận Mustika', t: 'TR thả quả Mustika vào cốc này. BR mang bóng trong cốc lên L2, rồi dùng tay 4 ngón gắp đặt lên trụ giữa.',
+    f: ['Bóng nằm cố định trên vành cốc', 'Có công tắc báo bóng']},
+  leg: {n: 'Chân leo bậc', t: 'Bốn chân trục vít, mỗi chân có bánh nhỏ và động cơ ở đáy. BR đi dốc lên L1, rồi dùng chân leo 2 bậc cầu thang lên L2.',
+    f: ['Trục vít tự hãm: mất điện chân vẫn đứng yên', 'Trụ chân bắt vào ray bằng tấm nhôm 6 mm', 'Mỗi bậc cần dưới khoảng 8 s để kịp Mustika']},
+};
+// purpose (m), why it is designed this way (w), and video moments (v: [file, seconds, label]); per robot where they differ
+const VF = {
+  full: {src: 'video/tran_day_du_v11.webm', n: 'Video cả trận', note: 'Cả trận 180 s nhìn toàn sân; giờ trên video bằng giờ trận đấu.'},
+  close: {src: 'video/can_canh_v11.webm', n: 'Video cận cảnh', note: 'Đoạn thao tác được quay cận và chạy chậm 0,5×. Một vài chú thích tiếng Anh trên video còn dùng tên cũ "cross slide" của bản trước v9; từ v9 hai má chạy độc lập.'},
+  sky: {src: 'video/gap_khoi_troi_v11.webm', n: 'Video gắp khối Trời', note: 'Lần gắp khối Trời đầu tiên của TR, chạy chậm 0,5×: má khép, chữ T hạ, giữ 0,25 s rồi mới nhấc.'},
+};
+const D = {
+  frame: {m: 'Mang mọi cơ cấu và giữ robot trong khung kích thước lúc xuất phát.',
+    w: 'Nhôm định hình chỉ cần cắt thẳng, khoan và bắt vít, nên đội tự làm được và sửa nhanh ngay tại giải. Bản v12 bỏ thanh viền trên và các trụ đỡ của nó; nắp hông đặt trên cột chống nhỏ. Thanh sàn nằm cùng mặt với ray nên nối đầu như khung thường. Đã kiểm suốt trận trên lưới 3D: không chi tiết nào lơ lửng hay xuyên qua nhau.',
+    v: [['full', 0, 'Cả trận, nhìn toàn sân']]},
+  wheel: {m: 'Đi mọi hướng, kể cả đi ngang, để căn má kẹp thẳng vào khối và vào cột mà không phải xoay thân.',
+    w: 'Hành trình má chỉ khoảng 100 mm mỗi bên, nên robot phải vào đúng vị trí trong vài cm; đi ngang giúp chỉnh nhanh. Giữ động cơ M3508 với bộ điều tốc C620 vì có encoder và CAN, đủ lực kéo lên dốc 9,7° (đã kiểm) và định vị chính xác hơn động cơ rẻ.',
+    v: {TR: [['full', 21, 'TR lên dốc 9,7° lên L1']], BR: [['full', 10, 'BR lên dốc lên L1']]}},
+  elec: {m: 'Cấp điện, điều khiển và khí nén cho các cơ cấu; có nút dừng khẩn cấp.',
+    w: 'Kẹp dùng khí nén để khi bấm dừng khẩn cấp van vẫn giữ áp và khối không rơi. STM32 nối CAN là cách làm quen thuộc ở Robocon, dễ thay thế. Chỉ BR có LiDAR, vì BR tự chạy nên phải tự định vị theo tường và cột.',
+    v: []},
+  mast: {m: {TR: 'Nâng bàn má từ sàn lên 0,55 m để đặt cột khối ở vùng chuyển giao trên L1.', BR: 'Nâng bàn má lên 0,78 m để đặt cột khối lên các ô tầng 2.'},
+    w: 'Kiểu cascade hai tầng cho hành trình gấp đôi mà vẫn thu gọn khi xuất phát, chỉ dùng một đai và một động cơ. Việc còn thiếu: đai không tự hãm, nên cần lò xo lực đều hoặc phanh nhỏ để bàn nâng không trôi khi mất điện.',
+    v: {TR: [['close', 30.6, 'TR nâng cột lên L1 rồi thả']], BR: [['close', 111.5, 'BR đặt cột lên ô tầng 2']]}},
+  carriage: {m: 'Mang hai má kẹp và cho hai má chạy độc lập trên ray.',
+    w: 'Mỗi má có đai và động cơ riêng, nên vừa kẹp vừa lệch tâm được ±100 mm. Từ bản v9 đã bỏ bàn trượt ngang: bớt một trục, nhẹ hơn, rẻ hơn và ít chỗ hỏng hơn.',
+    v: {TR: [['close', 46.3, 'TR kẹp cột hai khối Đất']], BR: [['close', 99.9, 'BR nhận cột từ TR']]}},
+  jaw: {m: 'Kẹp cột hai khối Đất và khối Trời từ hai bên.',
+    w: {TR: 'Má chữ T bằng nhôm 2020 ôm được mặt khối rộng; lớp EVA bám và bù sai lệch vài mm. Má khép chậm 0,30 m/s và giữ kẹp 0,25 s rồi mới nhấc, để khối không bị giật khi rời sàn.',
+        BR: 'Cùng kiểu má chữ T nhôm 2020 dán EVA như TR, hành trình dài hơn (110 mm) để nhận cột từ TR dễ hơn. Má trái mang động cơ của đĩa lăn.'},
+    v: {TR: [['sky', 0, 'Gắp khối Trời, chậm 0,5×'], ['close', 46.3, 'Kẹp cột hai khối Đất']], BR: [['close', 99.9, 'BR kẹp cột'], ['close', 111.5, 'BR đặt cột']]}},
+  tee: {m: 'Hạ chữ T xuống 100 mm khi gắp khối Trời, nâng lên khi gắp khối Đất.',
+    w: 'Ở bản v10 chữ T cố định chỉ ôm 75 mm phần trên khối Trời, nên khối dễ lắc. Thanh trượt cho má ôm 180/200 mm mà không vướng khi kẹp cột khối Đất. Xi lanh Ø16 có van tiết lưu (0,40 m/s); hai bên dùng chung một van nên luôn cùng độ cao.',
+    v: [['sky', 0, 'Chữ T hạ xuống khi gắp, chậm 0,5×'], ['close', 1.8, 'Cận cảnh lần gắp đầu tiên']]},
+  roll: {m: 'Xoay khối Trời đang kẹp để mặt màu đội nằm trên trước khi đặt lên cột.',
+    w: 'Khối Trời chỉ được 40 điểm khi đúng màu đội. Xoay ngay trên má nhanh hơn nhả ra rồi gắp lại. Đĩa nhô hơn lớp EVA 5 mm để khối tựa vào đĩa và xoay không kẹt; chỉ một đĩa có động cơ cho đơn giản.',
+    v: [['full', 96, 'BR xoay khối Trời (khoảng 97 s)'], ['full', 119, 'Lần xoay thứ hai (khoảng 121 s)']]},
+  arm: {m: 'Đưa tay gắp Mustika từ chỗ gập trên thân ra phía trước robot.',
+    w: 'Gập gọn để robot nằm trong khung xuất phát. Đai cân bằng giữ tay gắp luôn nằm ngang nên quả bóng không lăn khỏi ngón, và chỉ cần một động cơ ở vai.',
+    v: {TR: [['close', 168.9, 'TR vươn tay gắp Mustika']], BR: [['close', 223.5, 'BR đưa Mustika lên trụ giữa']]}},
+  claw: {m: {TR: 'Gắp quả Mustika ở tầng dưới và thả vào cốc của BR.', BR: 'Gắp Mustika từ cốc và đặt lên trụ giữa trên L2.'},
+    w: 'Bốn ngón ôm bóng từ dưới đường xích đạo nên bóng tự vào tâm, bắt được bóng lệch tới 20 mm. Một xi lanh kéo cả bốn ngón qua cơ cấu nối: ít bộ phận, mở và đóng đều. TR và BR dùng chung mô-đun này nên dùng chung phụ tùng.',
+    v: {TR: [['close', 168.9, 'TR gắp Mustika'], ['close', 185.2, 'TR thả Mustika vào cốc BR']], BR: [['close', 223.5, 'BR đặt Mustika lên trụ giữa']]}},
+  cup: {m: 'Nhận Mustika từ TR và giữ bóng khi BR leo lên L2.',
+    w: 'Chuyển bóng qua cốc thay vì trao tay, nên hai robot không phải căn chính xác cùng lúc. Bóng nằm trên vành cốc nên không lăn khi BR leo bậc; công tắc báo cho BR biết đã có bóng.',
+    v: [['close', 185.2, 'TR chuyển Mustika vào cốc BR']]},
+  leg: {m: 'Nâng BR lên từng bậc cầu thang, từ L1 lên L2.',
+    w: 'L2 chỉ có cầu thang. Trục vít tự hãm nên khi mất điện chân vẫn đứng yên, an toàn hơn khí nén hay đai. Mỗi bậc phải dưới khoảng 8 s thì mới kịp đặt Mustika. Chưa có mẫu thử: cần làm một chân thật để chứng minh.',
+    v: [['full', 156, 'BR leo bậc lên L2 (từ khoảng 157 s)']]},
+};
+const SIDE = {l: ' trái', r: ' phải', fl: ' trước trái', fr: ' trước phải', bl: ' sau trái', br: ' sau phải'};
+// Explode offsets in the robot frame (x forward, y left, z up; metres), one per function group: the parts of a
+// group move together and stay assembled, so the exploded robot reads as six working units, not forty parts.
+// Seen from the front-left: lifting goes back-left and up, the jaws forward-right, electrics out to the left,
+// so each group gets its own patch of screen around the drive base. Legs split by side (l / r).
+const GOFF = {
+  TR: {dichuyen: [0, 0, 0], nang: [-0.35, 0.45, 0.25], kep: [0.65, -0.35, 0.30], mustika: [0.05, -0.60, 0.12], dien: [-0.20, 0.95, 0]},
+  BR: {dichuyen: [0, 0, 0], leo: {l: [0, 0.22, 0], r: [0, -0.22, 0]}, nang: [-0.45, 0.55, 0.25], kep: [0.85, -0.10, 0.30],
+       mustika: [0.25, -0.95, 0.40], dien: [-0.35, 1.10, 0]},
+};
+const goff = (kind, key) => { const v = GOFF[kind][fnOf(key).id] || [0, 0, 0]; return Array.isArray(v) ? v : v[key.split('_')[1].slice(-1)]; };
+const VIEW_R = [0.95, 0.78, 0.66];   // camera direction for the exploded view, robot frame (front-left, above)
+const ORDER = ['frame', 'wheel', 'leg', 'mast', 'carriage', 'jaw', 'tee', 'roll', 'arm', 'claw', 'cup', 'elec'];
+// Function groups: which mechanisms work together, and what that group brings to the match (d), with numbers (f)
+// and video moments (v). c is the group's colour in the callouts and the lists.
+const FN = [
+  {id: 'dichuyen', k: {TR: 'Chở khối từ lưới lên dốc L1', BR: 'Lên L1, tới đúng từng ô tầng 2'}, n: 'Di chuyển', c: '#2f6c9a', parts: ['frame', 'wheel'],
+   d: {TR: 'Đưa TR từ vùng xuất phát tới lưới khối, rồi lên dốc 9,7° lên L1 để giao cột khối. Bánh mecanum đi ngang được, nên TR căn má kẹp vào khối trong vài cm mà không phải xoay thân.',
+       BR: 'Đưa BR lên L1 ngay đầu trận, rồi chạy qua lại giữa chỗ nhận cột và các ô tầng 2. BR tự chạy theo kế hoạch định sẵn, nên khung và bánh phải đưa robot tới đúng chỗ mỗi lần.'},
+   f: {TR: ['TR lên dốc L1 lần đầu lúc khoảng 22 s', '4 bánh mecanum 152 mm, 4 động cơ M3508', 'Khung nhôm định hình: tự làm, sửa nhanh tại giải'],
+       BR: ['BR lên L1 lúc khoảng 10–15 s', 'Cùng khung và bánh với TR, dùng chung phụ tùng']},
+   v: {TR: [['full', 21, 'TR lên dốc 9,7° lên L1']], BR: [['full', 10, 'BR lên dốc lên L1']]}},
+  {id: 'leo', k: {BR: 'Leo 2 bậc từ L1 lên L2'}, n: 'Leo bậc', c: '#2e7d5b', parts: ['leg'],
+   d: {BR: 'Đưa BR từ L1 lên L2 qua 2 bậc cầu thang. Không có nhóm này thì BR không lên được L2 và không đặt được Mustika lên trụ giữa.'},
+   f: {BR: ['Bắt đầu leo lúc khoảng 157 s, Mustika lên trụ lúc 176 s', 'Trục vít tự hãm: mất điện chân vẫn đứng yên', 'Chưa có mẫu thử thật: cần làm một chân để chứng minh']},
+   v: {BR: [['full', 156, 'BR leo bậc lên L2']]}},
+  {id: 'nang', k: {TR: 'Nhấc cột khối, đặt xuống vùng giao L1', BR: 'Đưa cột khối lên đúng ô tầng 2'}, n: 'Nâng hạ', c: '#a0670f', parts: ['mast', 'carriage'],
+   d: {TR: 'Nhấc khối khỏi sàn, giữ ở độ cao an toàn khi chạy, rồi đặt cột khối xuống vùng chuyển giao trên L1 cho BR.',
+       BR: 'Đưa cột khối lên tới độ cao các ô tầng 2 và hạ xuống đúng ô.'},
+   f: {TR: ['Bàn nâng đi 0–0,55 m, tầng 2 đi 0–0,28 m', 'Một động cơ nâng cả hai tầng (kiểu cascade)'],
+       BR: ['Bàn nâng đi 0–0,78 m, tầng 2 đi 0–0,39 m', 'Cả đội đặt khối đúng ô 28/28 lần trong trận mô phỏng']},
+   v: {TR: [['close', 30.6, 'TR nâng cột lên L1 rồi thả']], BR: [['close', 111.5, 'BR đặt cột lên ô tầng 2']]}},
+  {id: 'kep', k: {TR: 'Ôm chặt khối khi chạy lên dốc', BR: 'Nhận cột, xoay khối Trời đúng màu'}, n: 'Kẹp khối', c: '#c4511c', parts: ['jaw', 'tee', 'roll'],
+   d: {TR: 'Gắp khối Trời và cột hai khối Đất ở lưới rồi mang lên vùng chuyển giao. Chữ T hạ xuống ôm gần hết chiều cao khối Trời, nên khối không lắc khi TR chạy lên dốc.',
+       BR: 'Nhận cột khối ở vùng chuyển giao và đặt lên ô tầng 2. Hai đĩa lăn xoay khối Trời ngay trên má để mặt màu đội nằm trên: khối Trời chỉ được 40 điểm khi đúng màu.'},
+   f: {TR: ['Má ôm 180/200 mm chiều cao khối Trời (bản cũ 75 mm)', 'Hai má chạy độc lập, lệch tâm được ±100 mm'],
+       BR: ['Hành trình má 110 mm mỗi bên', 'Đĩa lăn xoay khối được ±200°']},
+   v: {TR: [['sky', 0, 'Gắp khối Trời, chậm 0,5×'], ['close', 46.3, 'Kẹp cột hai khối Đất']],
+       BR: [['close', 99.9, 'BR nhận cột từ TR'], ['full', 96, 'BR xoay khối Trời']]}},
+  {id: 'mustika', k: {TR: 'Gắp Mustika, thả vào cốc BR', BR: 'Đặt Mustika lên trụ giữa'}, n: 'Mustika', c: '#6a4c9c', parts: ['arm', 'claw', 'cup'],
+   d: {TR: 'Gắp quả Mustika ở tầng dưới và thả vào cốc của BR: nửa đầu của việc đặt Mustika lên trụ giữa.',
+       BR: 'Giữ Mustika trong cốc khi BR leo lên L2, rồi gắp và đặt lên trụ giữa ở cuối trận.'},
+   f: {TR: ['Gắp Mustika lúc khoảng 129 s, chuyển sang BR lúc khoảng 141–145 s', 'Bốn ngón tự định tâm, bắt được bóng lệch tới 20 mm'],
+       BR: ['Mustika lên trụ giữa lúc 176 s', 'Cùng mô-đun tay 4 ngón với TR']},
+   v: {TR: [['close', 168.9, 'TR gắp Mustika'], ['close', 185.2, 'TR thả Mustika vào cốc BR']],
+       BR: [['close', 185.2, 'BR nhận Mustika vào cốc'], ['close', 223.5, 'BR đặt Mustika lên trụ giữa']]}},
+  {id: 'dien', k: {TR: 'Cấp điện, khí; nhận lệnh người lái', BR: 'Tự định vị; cấp điện, khí'}, n: 'Điện và điều khiển', c: '#56606b', parts: ['elec'],
+   d: {TR: 'Cấp điện và khí nén cho mọi cơ cấu và nhận lệnh từ người lái. Bấm dừng khẩn cấp thì động cơ ngắt nhưng van vẫn giữ áp, nên khối đang kẹp không rơi.',
+       BR: 'Cấp điện, khí nén và là phần "bộ não" của robot tự động: LiDAR và camera cho BR biết mình đang ở đâu trên sân. Bấm dừng khẩn cấp thì van vẫn giữ áp.'},
+   f: {TR: ['Pin LiPo 6S, mạch STM32 nối CAN', 'Ba chai khí PET, van giảm áp, cụm van điện từ'],
+       BR: ['Có thêm LiDAR để tự định vị', 'Pin LiPo 6S, mạch STM32 nối CAN']},
+   v: {TR: [['full', 0, 'Cả trận, nhìn toàn sân']], BR: [['full', 0, 'Cả trận, nhìn toàn sân']]}},
+];
+const fnOf = key => FN.find(f => f.parts.includes(base(key)));
+
+// ---------- presentation mode: the six groups in talking order. Each step: robot, group, and the four beats
+// judges look for (problem, solution, evidence, risk + fallback), plus the question they usually ask.
+const PRES = [
+  {k: 'TR', g: 'dichuyen', n: 'Khung và di chuyển',
+   p: 'Robot phải chạy khắp sân, lên dốc 9,7° và căn má kẹp vào khối trong vài cm. Đội phải tự làm và sửa được ngay tại giải.',
+   s: 'Khung nhôm 2020 cắt thẳng, bắt vít, không cần CNC. Bản v12 bỏ các thanh thừa: TR còn khoảng 4,2 m nhôm (trước 5,6 m). Bốn bánh mecanum 152 mm, mỗi bánh một M3508, đi ngang được để căn vào khối mà không xoay thân.',
+   e: 'Đã kiểm lực kéo trên dốc 9,7°. Kiểm tra lưới 3D suốt trận mô phỏng: không chi tiết nào lơ lửng hay xuyên qua nhau.',
+   r: 'Bánh mecanum dễ trượt trên dốc khi chở nặng, nên TR lên dốc ở tốc độ thấp. TR và BR dùng chung khung và bánh, nên dùng chung phụ tùng.',
+   q: ['Tại sao chọn mecanum mà không dùng bánh omni hay bánh thường?', 'Cần đi ngang để căn má vào khối và cột mà không phải xoay thân. Lực kéo trên dốc 9,7° đã được kiểm tra trong mô phỏng.']},
+  {k: 'BR', g: 'nang', n: 'Nâng hạ',
+   p: 'Phải đặt cột khối lên ô tầng 2 ở độ cao tới 0,78 m, trong khi lúc xuất phát robot chỉ được cao 0,685 m.',
+   s: 'Nâng kiểu cascade hai tầng: một động cơ, một đai kéo cả tầng 2 và bàn nâng. Hai cột 2040 có ke góc ở chân và hai thanh chống chéo về thanh sàn phía sau.',
+   e: 'Trận mô phỏng Isaac: 28/28 lần đặt khối đúng ô, sai số đặt trung bình 8,8 mm.',
+   r: 'Cơ cấu đai có thể tự trôi khi mất điện. Bàn nâng có lò xo lực đều cân bằng trọng lượng, và kẹp khí nén vẫn giữ áp, nên khối không rơi tự do.',
+   q: ['Bấm dừng khẩn cấp khi đang nâng khối trên cao thì sao?', 'Van khí nén vẫn giữ áp nên má không nhả. Lò xo lực đều giữ bàn nâng, nên bàn không rơi tự do khi động cơ bị ngắt.']},
+  {k: 'TR', g: 'kep', n: 'Kẹp khối',
+   p: 'Cùng một cặp má phải kẹp được cả cột hai khối Đất lẫn khối Trời. Ở bản v10, má chỉ ôm 75 mm phần trên khối Trời nên khối lắc.',
+   s: 'Má chữ T bằng nhôm dán EVA, mỗi má một đai và một động cơ riêng nên lệch tâm được ±100 mm. Thanh trượt MGN9 và xi lanh Ø16 hạ chữ T 100 mm khi gắp khối Trời. BR có thêm hai đĩa lăn để xoay khối cho mặt đúng màu đội nằm trên.',
+   e: 'Má ôm 180/200 mm chiều cao khối Trời. Má khép 0,30 m/s, chỉ nhấc khi cả hai má đã ôm khối 0,25 s. Không có khối nào rơi trong trận mô phỏng.',
+   r: 'Lớp EVA mòn dần, nên thay được nhanh tại giải. Khối đặt lệch thì hai má độc lập tự bù.',
+   q: ['Khối Trời bị đặt lệch hoặc nghiêng thì má có kẹp được không?', 'Hai má chạy độc lập nên bù được lệch tâm. Robot chỉ nhấc khi cả hai má đã chạm khối, không thì gắp lại.']},
+  {k: 'BR', g: 'mustika', n: 'Mustika',
+   p: 'Mustika phải được đặt lên trụ giữa trên L2 trước khi hết giờ, và việc này cần cả hai robot.',
+   s: 'TR gắp bóng bằng tay 4 ngón rồi thả vào cốc của BR. BR mang bóng lên L2 và dùng tay 4 ngón cùng loại để đặt lên trụ. Hai robot dùng chung một mô-đun tay.',
+   e: 'Trong trận mô phỏng, Mustika lên trụ lúc 176 s. Bốn ngón tự định tâm, bắt được bóng lệch tới 20 mm.',
+   r: 'Thời gian chỉ còn dư khoảng 4 s. Đội cần chốt một mốc giờ: quá mốc đó thì BR bỏ Mustika và chuyển sang ghi điểm bằng khối.',
+   q: ['Nếu không kịp đặt Mustika thì đội làm gì?', 'Đội có một mốc giờ bỏ Mustika. Quá mốc đó, BR quay sang đặt khối để chắc điểm, thay vì liều mất cả hai.']},
+  {k: 'BR', g: 'leo', n: 'Leo bậc lên L2',
+   p: 'L2 chỉ có cầu thang. BR phải leo 2 bậc mà vẫn giữ Mustika trong cốc.',
+   s: 'Bốn chân trục vít dùng động cơ M2006, mỗi chân có bánh nhỏ ở đáy. Trục vít tự hãm nên mất điện chân vẫn đứng yên. Trụ chân bắt vào ray bằng tấm nhôm 6 mm.',
+   e: 'Trong mô phỏng, BR bắt đầu leo lúc khoảng 157 s. Vì BR lên L1 bằng dốc, mỗi bậc được chậm tới khoảng 8 s mà vẫn kịp Mustika.',
+   r: 'Đây là cơ cấu rủi ro nhất và chưa có mẫu thử thật. Đội nên làm trước một chân (khoảng 3–4 triệu đồng) và quay video nâng tải lên một bậc.',
+   q: ['Chân leo đã được thử thật chưa?', 'Chưa, mới có mô phỏng. Đội nói rõ điều này và đưa ra kế hoạch làm một chân mẫu để chứng minh trước vòng sau.']},
+  {k: 'BR', g: 'dien', n: 'Điện, cảm biến và an toàn',
+   p: 'BR tự chạy nên phải tự biết mình đang ở đâu. Cả hai robot phải an toàn khi bấm dừng khẩn cấp.',
+   s: 'Mạch STM32 nối CAN, pin LiPo 6S, nút dừng khẩn cấp ngắt nguồn động cơ. BR dùng LiDAR, camera, bánh đo hành trình và IMU để định vị. Khí nén chứa trong chai PET, có van giảm áp.',
+   e: 'Lượng khí đủ khoảng 23 lần kẹp, trong khi một trận cần khoảng 15. Khí nén đã được kiểm theo điều 11.14 của luật.',
+   r: 'Mô phỏng đang giả định định vị hoàn hảo. Robot thật cần một sai số mục tiêu (ví dụ ±20 mm) và hiệu chỉnh bằng LiDAR theo tường và cột.',
+   q: ['BR tự định vị bằng gì, sai số bao nhiêu?', 'Bánh đo hành trình và IMU, hiệu chỉnh bằng LiDAR theo tường và cột. Mục tiêu ±20 mm. Mô phỏng hiện giả định định vị hoàn hảo, đội nói rõ điều này.']},
+];
+let pres = -1, presDrive = false;
+function presHTML() {
+  const S = PRES[pres];
+  return `<div class="pres"><div class="steps">${PRES.map((x, i) => `<button type="button" data-ps="${i}" class="${i === pres ? 'on' : i < pres ? 'done' : ''}" aria-label="Phần ${i + 1}: ${esc(x.n)}"></button>`).join('')}</div>` +
+    `<dl><div><dt>Vấn đề</dt><dd>${esc(S.p)}</dd></div><div><dt>Giải pháp</dt><dd>${esc(S.s)}</dd></div>` +
+    `<div><dt>Số liệu kiểm chứng</dt><dd>${esc(S.e)}</dd></div><div><dt>Rủi ro và dự phòng</dt><dd>${esc(S.r)}</dd></div></dl>` +
+    `<details><summary>Giám khảo hay hỏi: ${esc(S.q[0])}</summary><p>${esc(S.q[1])}</p></details>` +
+    `<div class="nav"><button type="button" data-pn="-1" ${pres ? '' : 'disabled'}>← Trước</button>` +
+    `<button type="button" data-pn="1">${pres === PRES.length - 1 ? 'Kết thúc' : 'Tiếp →'}</button><button type="button" class="x" data-pn="x">Thoát</button></div></div>`;
+}
+function goPres(i) {
+  if (i < 0 || i >= PRES.length) { exitPres(); return; }
+  pres = i; presDrive = true;
+  const S = PRES[i];
+  if (focus !== S.k) setFocus(S.k);
+  setGroup(S.g);
+  presDrive = false;
+  showInfo(); syncButtons();
+  if (history.replaceState) history.replaceState(null, '', '#thuyet-trinh-' + (i + 1));
+}
+function exitPres() {
+  if (pres < 0) return;
+  pres = -1; showInfo(); syncButtons();
+  if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+}
+document.getElementById('info').addEventListener('click', e => {
+  const b = e.target.closest('[data-pn],[data-ps]');
+  if (!b) return;
+  if (b.dataset.ps !== undefined) goPres(+b.dataset.ps);
+  else if (b.dataset.pn === 'x') exitPres();
+  else goPres(pres + +b.dataset.pn);
+});
+const ROBOT = {TR: {x: -0.78, who: 'TR · robot tay', d: 'Robot điều khiển bằng tay: gắp khối Trời, mang cột khối Đất lên dốc, đưa Mustika cho BR.'},
+               BR: {x: 0.78, who: 'BR · robot tự động', d: 'Robot tự động: đặt cột lên tầng 2, lật khối Trời, leo lên L2 và đặt Mustika lên trụ giữa.'}};
+const INTRO = 'TR (robot tay) gắp khối và quả Mustika ở tầng dưới. BR (robot tự động) đặt cột lên tầng 2, lật khối Trời, leo lên L2 và đặt Mustika lên trụ giữa. Bấm vào một robot để tách nó ra.';
+const base = k => k.split('_')[0];
+const sfx = k => k.includes('_') ? (SIDE[k.split('_')[1]] || '') : '';
+const FOUR = ['wheel', 'leg'];
+const per = (kind, x) => (x && !Array.isArray(x) && typeof x === 'object') ? x[kind] : x;
+const fx = (kind, g) => per(kind, P[g].f);
+const r2t = v => new THREE.Vector3(v[0], v[2], -v[1]);   // robot frame -> glTF / three (y up)
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const $ = id => document.getElementById(id);
+const nameOf = key => P[base(key)].n + (FOUR.includes(base(key)) ? ' ×4' : sfx(key));
+
+// ---------- scene: light room with a drafting grid on the floor
+const cv = $('cv'), view = $('view');
+const renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.82;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture;   // until the studio HDRI is in
+// Studio lighting for the reflections: Poly Haven "studio_small_08" (CC0), a Radiance .hdr decoded here so no
+// extra loader is needed. The background stays the plain drafting colour.
+function decodeRGBE(buf) {
+  const u = new Uint8Array(buf);
+  let p = 0, line = '';
+  const readLine = () => { line = ''; while (p < u.length && u[p] !== 10) line += String.fromCharCode(u[p++]); p++; return line; };
+  let w = 0, h = 0;
+  for (;;) { const l = readLine(); const m = l.match(/^-Y (\d+) \+X (\d+)/); if (m) { h = +m[1]; w = +m[2]; break; } if (p >= u.length) throw new Error('hdr header'); }
+  const out = new Float32Array(w * h * 4), row = new Uint8Array(w * 4);
+  for (let y = 0; y < h; y++) {
+    if (u[p] !== 2 || u[p + 1] !== 2 || ((u[p + 2] << 8) | u[p + 3]) !== w) throw new Error('hdr: only RLE scanlines');
+    p += 4;
+    for (let c = 0; c < 4; c++) {
+      let x = 0;
+      while (x < w) {
+        let n = u[p++];
+        if (n > 128) { n -= 128; const v = u[p++]; while (n--) row[(x++) * 4 + c] = v; }
+        else { while (n--) row[(x++) * 4 + c] = u[p++]; }
+      }
+    }
+    for (let x = 0; x < w; x++) {
+      const e = row[x * 4 + 3], o = (y * w + x) * 4;
+      const f = e ? Math.pow(2, e - 136) : 0;
+      out[o] = row[x * 4] * f; out[o + 1] = row[x * 4 + 1] * f; out[o + 2] = row[x * 4 + 2] * f; out[o + 3] = 1;
+    }
+  }
+  return {w, h, data: out};
+}
+fetch('vendor/studio_small_08_1k.hdr').then(r => r.arrayBuffer()).then(buf => {
+  const {w, h, data} = decodeRGBE(buf);
+  const t = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.FloatType);
+  t.mapping = THREE.EquirectangularReflectionMapping; t.flipY = true;
+  t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
+  scene.environment = pm.fromEquirectangular(t).texture;
+  t.dispose();
+}).catch(e => console.warn('studio HDRI not loaded, keeping the room light', e));
+const BG = '#e9e7e2';
+scene.background = new THREE.Color(BG);
+scene.fog = new THREE.Fog(BG, 6, 14);
+const cam = new THREE.PerspectiveCamera(32, 1, 0.05, 40);
+const ctl = new THREE.OrbitControls(cam, cv);
+ctl.enableDamping = true; ctl.minDistance = 0.8; ctl.maxDistance = 8; ctl.maxPolarAngle = Math.PI * 0.49;
+scene.add(new THREE.HemisphereLight('#ffffff', '#cfc7ba', 0.35));
+const sun = new THREE.DirectionalLight('#fff4e6', 2.1);
+sun.position.set(2.2, 4.8, 3.0); sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.015;
+Object.assign(sun.shadow.camera, {left: -2.8, right: 2.8, top: 2.8, bottom: -2.8, near: 1, far: 12});
+scene.add(sun);
+const fill = new THREE.DirectionalLight('#e3ecff', 0.55); fill.position.set(-3, 2.4, 1.8); scene.add(fill);
+const rim = new THREE.DirectionalLight('#ffffff', 0.7); rim.position.set(-1.2, 3.2, -3.6); scene.add(rim);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 72), new THREE.MeshStandardMaterial({color: new THREE.Color('#dedad3').convertSRGBToLinear(), roughness: 0.95, envMapIntensity: 0.2}));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const grid = new THREE.GridHelper(14, 56, '#c4bfb5', '#d2cdc4');   // 0.25 m squares
+grid.position.y = 0.001; grid.material.transparent = true; grid.material.opacity = 0.7; scene.add(grid);
+const blob = (() => {          // soft contact shadow, so the robots sit on the floor instead of floating
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(0,0,0,0.38)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.15)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+
+// material clean-up: the export uses pure blacks and a flat aluminium; nudge them towards real stock
+const lin = h => new THREE.Color(h).convertSRGBToLinear();
+const LOOK = {
+  alu: {color: '#a7adb5', metalness: 0.8, roughness: 0.4, envMapIntensity: 0.55},
+  black_alu: {color: '#2a2c30', metalness: 0.55, roughness: 0.42},
+  steel: {color: '#9298a0', metalness: 0.95, roughness: 0.26, envMapIntensity: 0.6},
+  cyl_tube: {color: '#b3b8be', metalness: 0.9, roughness: 0.2, envMapIntensity: 0.6},
+  mgn_block: {color: '#7d828a', metalness: 0.9, roughness: 0.3},
+  rubber: {color: '#1e1f21', metalness: 0, roughness: 0.86},
+  eva_foam: {color: '#2b2d30', metalness: 0, roughness: 0.95},
+  belt: {color: '#202124', metalness: 0, roughness: 0.82},
+  team_red: {color: '#b51d24', metalness: 0, roughness: 0.55, envMapIntensity: 0.35},
+  m3508: {color: '#26282b'}, m2006: {color: '#26282b'}, lipo: {color: '#2c2f34'}, ctrl_case: {color: '#2e3136'},
+  lidar_top: {color: '#232528'},
+  pet: {transparent: true, opacity: 0.38, roughness: 0.06, metalness: 0},
+  m3508_gear: {color: '#b9bdc3', metalness: 0.9, roughness: 0.32},
+  m3508_conn: {color: '#e4e1d8', metalness: 0, roughness: 0.55},
+  d435: {color: '#3a3c40', metalness: 0.75, roughness: 0.38},
+  d435_glass: {color: '#0b0c0e', metalness: 0.1, roughness: 0.04},
+  d435_lens: {color: '#141a2a', metalness: 0.4, roughness: 0.06},
+  lidar_window: {color: '#121316', metalness: 0.2, roughness: 0.05},
+};
+function look(m) {
+  const L = LOOK[(m.name || '').replace(/\.\d{3}$/, '')];
+  m.envMapIntensity = 0.7;
+  if (!L) return;
+  for (const p in L) { if (p === 'color') m.color.copy(lin(L.color)); else m[p] = L[p]; }
+  if (L.transparent) m.depthWrite = false;
+}
+
+const robots = {};      // kind -> {root, groups:{key:{node, home, off, lab, ln}}, e, et, num}
+const pickables = [];
+let focus = null, sel = null, hov = null, spin = false, amt = 1, grp = null, flash = 0;
+const inGrp = (kind, key) => !grp || kind !== focus || fnOf(key).id === grp;
+const fnList = kind => FN.filter(f => f.parts.some(p => Object.keys(robots[kind].groups).some(k => base(k) === p)));
+
+function addRobot(kind, gltf) {
+  const root = new THREE.Group();
+  root.position.set(ROBOT[kind].x, 0, 0);
+  root.rotation.y = -Math.PI / 2 + (kind === 'TR' ? 0.35 : -0.35);
+  const groups = {};
+  for (const node of [...gltf.scene.children]) {
+    const key = node.name.replace(/\.?\d{3}$/, '');   // Blender duplicate suffix (".001", sanitized to "001")
+    node.traverse(o => {
+      if (!o.isMesh) return;
+      o.castShadow = true; o.receiveShadow = true;
+      o.material = o.material.clone(); look(o.material);
+      o.userData = {kind, key};
+      pickables.push(o);
+    });
+    root.add(node);
+    groups[key] = {node, home: node.position.clone(), off: r2t(goff(kind, key))};
+  }
+  const cs = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.25), new THREE.MeshBasicMaterial({map: blob, transparent: true, depthWrite: false, toneMapped: false}));
+  cs.rotation.x = -Math.PI / 2; cs.position.y = 0.003; cs.renderOrder = 1;
+  root.add(cs);
+  scene.add(root);
+  // callout numbers follow the mechanism order: 01 frame, 02 wheels, ...
+  const num = {};
+  let i = 0;
+  for (const b of ORDER) if (Object.keys(groups).some(k => base(k) === b)) num[b] = String(++i).padStart(2, '0');
+  robots[kind] = {root, groups, e: 0, et: 0, num};
+}
+
+// ---------- callouts: numbered labels in two columns beside the robot, each with a leader line to its part
+const labels = $('labels'), leaders = $('leaders');
+const SVG = 'http://www.w3.org/2000/svg';
+const tags = {};
+function makeLabels() {
+  for (const kind in robots) {
+    const t = document.createElement('div');
+    t.className = 'tag'; t.innerHTML = `${kind}<small>${kind === 'TR' ? 'robot tay' : 'robot tự động'}</small>`;
+    labels.appendChild(t); tags[kind] = t;
+    const R = robots[kind];
+    for (const key in R.groups) {
+      if (FOUR.includes(base(key)) && !key.endsWith('_fl')) continue;   // one callout for the set of four
+      const d = document.createElement('div');
+      d.className = 'lab'; d.innerHTML = `<span class="n" style="--gc:${fnOf(key).c}">${R.num[base(key)]}</span>${esc(nameOf(key))}`;
+      d.addEventListener('click', () => { hideNow(); select(kind, key); revealInfo(); });
+      d.addEventListener('pointerenter', () => { const r = d.getBoundingClientRect(); showTip(kind, key, r, true); });
+      d.addEventListener('pointerleave', hideSoon);
+      labels.appendChild(d);
+      const g = document.createElementNS(SVG, 'g');
+      g.innerHTML = '<path/><circle r="2.6"/>';
+      leaders.appendChild(g);
+      Object.assign(R.groups[key], {lab: d, ln: g, path: g.firstChild, dot: g.lastChild});
+    }
+    R.fl = {};
+    for (const F of fnList(kind)) {
+      const d = document.createElement('div');
+      d.className = 'lab'; d.innerHTML = `<i style="--gc:${F.c}"></i><span><b>${esc(F.n)}</b><small>${esc(per(kind, F.k))}</small></span>`;
+      d.addEventListener('click', () => { hideNow(); setGroup(F.id); revealInfo(); });
+      d.addEventListener('pointerenter', () => showGroupTip(kind, F.id, d.getBoundingClientRect(), true));
+      d.addEventListener('pointerleave', hideSoon);
+      labels.appendChild(d);
+      const g = document.createElementNS(SVG, 'g');
+      g.innerHTML = '<path/><circle r="2.6"/>';
+      leaders.appendChild(g);
+      R.fl[F.id] = {lab: d, ln: g, path: g.firstChild, dot: g.lastChild, at: list(kind).find(k => fnOf(k).id === F.id)};
+    }
+  }
+}
+const tmp = new THREE.Vector3(), box = new THREE.Box3(), bb = new THREE.Box3();
+const proj = (v, w, h) => { v.project(cam); return [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h]; };
+const corners = b => [0, 1, 2, 3, 4, 5, 6, 7].map(i => new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z));
+function placeLabels() {
+  const w = view.clientWidth, h = view.clientHeight;
+  for (const kind in robots) {
+    const R = robots[kind];
+    const show = R.root.visible && R.e < 0.05 && !grp;
+    tags[kind].style.display = show ? 'block' : 'none';
+    if (show) {
+      bb.makeEmpty(); for (const k in R.groups) bb.expandByObject(R.groups[k].node);
+      bb.getCenter(tmp); tmp.y = bb.max.y + 0.1;
+      const [x, y] = proj(tmp, w, h);
+      tags[kind].style.left = x + 'px'; tags[kind].style.top = y + 'px';
+    }
+  }
+  const items = [];
+  let minX = Infinity, maxX = -Infinity;
+  for (const kind in robots) {
+    const R = robots[kind];
+    const vis = focus === kind && R.root.visible && (R.e > 0.35 || !!grp);
+    for (const key in R.groups) {
+      const g = R.groups[key];
+      const on = vis && inGrp(kind, key);     // with a group chosen, only its callouts
+      if (on) {
+        box.setFromObject(g.node);
+        for (const c of corners(box)) { const [x] = proj(c, w, h); minX = Math.min(minX, x); maxX = Math.max(maxX, x); }
+      }
+      if (!g.lab) continue;
+      g.lab.style.display = g.ln.style.display = on && grp ? '' : 'none';   // part callouts only inside a group
+      if (!on || !grp) continue;
+      box.getCenter(tmp);
+      const [x, y] = proj(tmp, w, h);
+      items.push({g, kind, key, x, y, op: 1});
+    }
+    for (const id in R.fl || {}) {          // overview: one callout per function group, at its first part
+      const f = R.fl[id], on = vis && !grp;
+      f.lab.style.display = f.ln.style.display = on ? '' : 'none';
+      if (!on) continue;
+      box.setFromObject(R.groups[f.at].node).getCenter(tmp);
+      const [x, y] = proj(tmp, w, h);
+      items.push({g: f, kind, key: f.at, x, y, op: Math.min(1, (R.e - 0.35) * 2.5)});
+    }
+  }
+  if (!items.length) return;
+  const xs = items.map(it => it.x).sort((a, b) => a - b), cx = (xs[(xs.length - 1) >> 1] + xs[xs.length >> 1]) / 2 + 0.01, GAP = grp ? 30 : 46, TOP = focus ? 96 : 40, BOT = h - 74;
+  for (const side of ['L', 'R']) {
+    const col = items.filter(it => (it.x < cx) === (side === 'L')).sort((a, b) => a.y - b.y);
+    // stack: keep each label near its part's height, at least GAP apart, inside the stage
+    let y = -Infinity;
+    for (const it of col) { it.ly = Math.max(it.y, y + GAP, TOP); y = it.ly; }
+    y = Infinity;
+    for (let i = col.length - 1; i >= 0; i--) { col[i].ly = Math.min(col[i].ly, y - GAP, BOT); y = col[i].ly; }
+    for (const it of col) {
+      const lw = it.g.lw || (it.g.lw = it.g.lab.offsetWidth);
+      let ex = side === 'L' ? Math.max(minX - 36, lw + 14) : Math.min(maxX + 36, w - lw - 14);
+      const L = it.g.lab;
+      L.className = 'lab ' + side + (L.classList.contains('sel') ? ' sel' : '') + (L.classList.contains('hov') ? ' hov' : '');
+      L.style.left = ex + 'px'; L.style.top = it.ly + 'px'; L.style.opacity = it.op;
+      const kx = side === 'L' ? ex + 12 : ex - 12;
+      it.g.path.setAttribute('d', `M${ex.toFixed(1)} ${it.ly.toFixed(1)}H${kx.toFixed(1)}L${it.x.toFixed(1)} ${it.y.toFixed(1)}`);
+      it.g.dot.setAttribute('cx', it.x.toFixed(1)); it.g.dot.setAttribute('cy', it.y.toFixed(1));
+      it.g.ln.style.opacity = it.op;
+    }
+  }
+}
+function markLabels() {
+  for (const kind in robots) for (const key in robots[kind].groups) {
+    const g = robots[kind].groups[key];
+    if (!g.lab) continue;
+    const same = s => s && s.kind === kind && base(s.key) === base(key);   // both jaws / rolls / tees: one mechanism
+    g.lab.classList.toggle('sel', !!same(sel)); g.ln.classList.toggle('sel', !!same(sel));
+    g.lab.classList.toggle('hov', !!same(hov)); g.ln.classList.toggle('hov', !!same(hov));
+  }
+  for (const kind in robots) for (const id in robots[kind].fl || {}) {
+    const f = robots[kind].fl[id], on = !!(hov && hov.g === id && hov.kind === kind);
+    f.lab.classList.toggle('hov', on); f.ln.classList.toggle('hov', on);
+  }
+}
+
+// ---------- purpose / why / videos (shared by the hover card and the side panel)
+function vidButtons(kind, g) { return vidList(per(kind, D[g].v) || []); }
+function vidList(v) {
+  if (!v.length) return '<p class="novid">Chưa có cảnh quay riêng cho cơ cấu này.</p>';
+  return '<div class="vids">' + v.map(([f, t, l]) =>
+    `<button type="button" data-vf="${f}" data-vt="${t}" data-vl="${esc(l)}"><b>▶</b>${esc(l)}<span class="tm">${mmss(t)}</span></button>`).join('') + '</div>';
+}
+function whyHTML(kind, g) {
+  return `<div class="why"><div><h4>Để làm gì</h4><p>${esc(per(kind, D[g].m))}</p></div><div><h4>Vì sao thiết kế như vậy</h4><p>${esc(per(kind, D[g].w))}</p></div></div>`;
+}
+
+// hover card: the name and an enlarged, slowly turning view of just that mechanism, drawn beside the pointer.
+// Its purpose, design reasons and videos show only on click (side panel).
+const tip = $('tip');
+let hideT = null, zoomT0 = 0;
+const ZW = 276, ZH = 220;
+function showTip(kind, key, at, fromLabel) {
+  clearTimeout(hideT);
+  if (hov && hov.kind === kind && base(hov.key) === base(key) && tip.style.display === 'block') return;
+  hov = {kind, key}; zoomT0 = performance.now();
+  const g = base(key);
+  tip.innerHTML = `<p class="kick r">${kind} · ${fnOf(key).n} · ${robots[kind].num[g]}</p><h3>${esc(nameOf(key))}</h3>` +
+    `<canvas id="zoomCv" width="${ZW * 2}" height="${ZH * 2}" aria-label="Ảnh phóng to: ${esc(nameOf(key))}"></canvas>` +
+    '<p class="more">Bấm để xem nhiệm vụ và chức năng</p>';
+  placeTip(at, fromLabel);
+}
+function placeTip(at, fromLabel) {
+  tip.style.display = 'block';
+  const vr = view.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x, y;
+  if (fromLabel) {            // beside the label, on the robot's side of it
+    const left = at.left + at.width / 2 < vr.left + vr.width / 2;
+    x = left ? at.right - vr.left + 12 : at.left - vr.left - tw - 12;
+    y = at.top - vr.top - 20;
+  } else { x = at.x - vr.left + 18; y = at.y - vr.top + 18; if (x + tw > vr.width - 10) x = at.x - vr.left - tw - 18; }
+  y = Math.min(y, vr.height - th - 64);
+  tip.style.left = Math.max(10, Math.min(x, vr.width - tw - 10)) + 'px'; tip.style.top = Math.max(10, y) + 'px';
+  tint();
+}
+function showGroupTip(kind, id, at, fromLabel) {
+  clearTimeout(hideT);
+  if (hov && hov.g === id && hov.kind === kind && tip.style.display === 'block') return;
+  const F = FN.find(f => f.id === id);
+  hov = {kind, key: robots[kind].fl[id].at, g: id}; zoomT0 = performance.now();
+  tip.innerHTML = `<p class="kick r">${kind} · nhóm chức năng</p><h3>${esc(F.n)}</h3><p class="task">${esc(per(kind, F.k))}</p>` +
+    `<canvas id="zoomCv" width="${ZW * 2}" height="${ZH * 2}" aria-label="Ảnh phóng to: ${esc(F.n)}"></canvas>` +
+    '<p class="more">Bấm để xem nhóm này</p>';
+  placeTip(at, fromLabel);
+}
+function hideSoon() { clearTimeout(hideT); hideT = setTimeout(hideNow, 120); }
+function hideNow() { clearTimeout(hideT); hov = null; tip.style.display = 'none'; tint(); }
+// draw the hovered mechanism alone, from the main camera's side with a gentle swing, into the card's canvas:
+// render it into the corner of the main canvas, copy that corner out, then the main view is drawn over it
+const zcam = new THREE.PerspectiveCamera(30, ZW / ZH, 0.01, 40);
+function renderZoom(now) {
+  const zc = hov && tip.style.display === 'block' && document.getElementById('zoomCv');
+  if (!zc) return;
+  const R = robots[hov.kind], same = k => hov.g ? fnOf(k).id === hov.g : k === hov.key;   // the hovered group, or just the part (one jaw, one wheel)
+  const bx = new THREE.Box3();
+  for (const k in R.groups) if (same(k)) bx.expandByObject(R.groups[k].node);
+  if (bx.isEmpty()) return;
+  const sph = bx.getBoundingSphere(new THREE.Sphere());
+  const swing = still ? 0 : 0.55 * Math.sin((now - zoomT0) / 1000 * 0.9);
+  const dir = cam.position.clone().sub(ctl.target).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), swing);
+  const fov = THREE.MathUtils.degToRad(zcam.fov) / 2;
+  zcam.position.copy(sph.center).addScaledVector(dir, Math.max(sph.radius, 0.04) / Math.sin(Math.min(fov, Math.atan(Math.tan(fov) * zcam.aspect))) * 1.08);
+  zcam.lookAt(sph.center); zcam.updateMatrixWorld();
+  // hide everything else, and take off the hover glow, for this one render
+  const hidden = [];
+  const hide = o => { if (o.visible) { o.visible = false; hidden.push(o); } };
+  for (const k in robots) if (k !== hov.kind) hide(robots[k].root);
+  for (const k in R.groups) if (!same(k)) hide(R.groups[k].node);
+  for (const o of R.root.children) if (!Object.values(R.groups).some(g => g.node === o)) hide(o);
+  hide(floor); hide(grid);
+  const glow = [];
+  for (const k in R.groups) if (same(k)) R.groups[k].node.traverse(o => { if (o.isMesh && o.material.emissive) { glow.push([o.material, o.material.emissive.getHex()]); o.material.emissive.set('#000000'); } });
+  const fog = scene.fog; scene.fog = null;
+  const pr = renderer.getPixelRatio(), H = renderer.domElement.height;
+  renderer.setViewport(0, 0, ZW, ZH); renderer.setScissor(0, 0, ZW, ZH); renderer.setScissorTest(true);
+  renderer.render(scene, zcam);
+  const ctx = zc.getContext('2d');
+  ctx.drawImage(renderer.domElement, 0, H - ZH * pr, ZW * pr, ZH * pr, 0, 0, zc.width, zc.height);
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, renderer.domElement.width / pr, H / pr);
+  scene.fog = fog;
+  for (const [m, e] of glow) m.emissive.setHex(e);
+  for (const o of hidden) o.visible = true;
+}
+
+// ---------- info panel
+function list(kind) { return Object.keys(robots[kind].groups).sort((a, b) => ORDER.indexOf(base(a)) - ORDER.indexOf(base(b)) || a.localeCompare(b)); }
+function showInfo() {
+  $('iMore').innerHTML = ''; $('iFacts').innerHTML = '';
+  $('parts').style.display = focus && pres < 0 ? '' : 'none';
+  renderFnBar();
+  if (pres >= 0) {
+    const S = PRES[pres];
+    $('iWho').textContent = `Thuyết trình · phần ${pres + 1}/${PRES.length} · ${S.k}`;
+    $('iName').textContent = S.n;
+    $('iText').textContent = '';
+    $('iMore').innerHTML = presHTML();
+    return;
+  }
+  if (!focus) {
+    $('iWho').textContent = 'Hai robot của đội'; $('iName').textContent = 'Chọn một robot'; $('iText').textContent = INTRO;
+    return;
+  }
+  const R = robots[focus], G = grp && FN.find(f => f.id === grp);
+  $('iWho').textContent = ROBOT[focus].who;
+  if (sel && sel.kind === focus) {
+    const g = base(sel.key);
+    $('iWho').textContent = focus + ' · ' + fnOf(sel.key).n + ' · ' + R.num[g];
+    $('iName').textContent = P[g].n + sfx(sel.key);
+    $('iText').textContent = P[g].t;
+    $('iMore').innerHTML = whyHTML(focus, g) + '<div class="why" style="margin-top:14px"><div><h4>Xem trong mô phỏng</h4>' + vidButtons(focus, g) + '</div></div>';
+    $('iFacts').innerHTML = fx(focus, g).map(s => `<li>${esc(s)}</li>`).join('');
+  } else if (G) {
+    const mem = fnList(focus).find(f => f.id === grp) && G.parts.filter(b => R.num[b]).map(b => P[b].n);
+    $('iWho').textContent = ROBOT[focus].who + ' · nhóm chức năng';
+    $('iName').textContent = G.n;
+    $('iText').textContent = 'Gồm: ' + mem.join(', ') + '.';
+    $('iMore').innerHTML = `<div class="why"><div><h4>Nhiệm vụ quan trọng nhất</h4><p class="task">${esc(per(focus, G.k))}</p></div><div><h4>Đóng góp vào trận</h4><p>${esc(per(focus, G.d))}</p></div>` +
+      `<div><h4>Xem trong mô phỏng</h4>${vidList(per(focus, G.v) || [])}</div></div>`;
+    $('iFacts').innerHTML = (per(focus, G.f) || []).map(s => `<li>${esc(s)}</li>`).join('');
+  } else {
+    $('iName').textContent = focus === 'TR' ? 'TR: robot tay' : 'BR: robot tự động';
+    $('iText').textContent = ROBOT[focus].d + ' Bấm Tách rời để thấy robot chia theo nhóm chức năng; bấm một nhóm để xem nó làm gì.';
+  }
+  const ks = list(focus);
+  $('chips').innerHTML = fnList(focus).map(F =>
+    `<li class="fg"><button class="gh${grp === F.id ? ' on' : ''}" data-g="${F.id}" style="--gc:${F.c}" aria-pressed="${grp === F.id}"><i></i>${F.n}</button><ol>` +
+    F.parts.filter(b => R.num[b]).map(b => { const k = ks.find(x => base(x) === b);
+      return `<li><button data-k="${k}" style="--gc:${F.c}" class="${sel && sel.kind === focus && base(sel.key) === b ? 'on' : ''}"><span class="n">${R.num[b]}</span>${P[b].n}</button></li>`; }).join('') +
+    '</ol></li>').join('');
+}
+function renderFnBar() {
+  const b = $('fnbar');
+  b.style.display = focus ? '' : 'none';
+  if (!focus) return;
+  b.innerHTML = '<span class="lead">Nhóm chức năng</span>' +
+    `<button data-g="" class="${grp ? '' : 'on'}" aria-pressed="${!grp}">Toàn bộ</button>` +
+    fnList(focus).map(F => `<button data-g="${F.id}" style="--gc:${F.c}" class="${grp === F.id ? 'on' : ''}" aria-pressed="${grp === F.id}"><i></i>${F.n}</button>`).join('');
+}
+const onPick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.g !== undefined) setGroup(b.dataset.g === grp ? '' : b.dataset.g);
+  else if (b.dataset.k) select(focus, b.dataset.k);
+};
+$('chips').addEventListener('click', onPick);
+$('fnbar').addEventListener('click', onPick);
+// choose a function group: the rest of the robot turns to glass, the camera closes in on the group
+function setGroup(id) {
+  if (!focus) return;
+  if (!presDrive) pres = -1;
+  grp = id || null;
+  // a group is shown in place on the assembled robot; going back to "Toàn bộ" restores the explode state
+  const R = robots[focus];
+  if (grp) { if (R.keepEt === undefined) R.keepEt = R.et; R.et = 0; }
+  else if (R.keepEt !== undefined) { R.et = R.keepEt; R.keepEt = undefined; }
+  if (sel && grp && fnOf(sel.key).id !== grp) sel = null;
+  flash = grp ? 1 : 0;
+  fit(focus); camGoal.t = 0;
+  hideNow(); showInfo(); syncButtons();
+}
+
+function tint() {
+  for (const o of pickables) {
+    const u = o.userData;
+    const on = sel && u.kind === sel.kind && base(u.key) === base(sel.key);
+    const hv = hov && u.kind === hov.kind && (hov.g ? fnOf(u.key).id === hov.g : base(u.key) === base(hov.key));
+    const gl = grp && u.kind === focus && fnOf(u.key).id === grp;   // the chosen group glows in its colour, with a pulse on choosing
+    if (!o.material.emissive) continue;
+    if (on || hv || !gl) o.material.emissive.set(on ? '#6e1215' : hv ? '#4a1a12' : '#000000');
+    else o.material.emissive.set(fnOf(u.key).c).multiplyScalar(0.16 + (flash > 0 ? 0.5 * Math.sin(Math.PI * Math.min(1, (1 - flash) * 1.6)) : 0));
+  }
+  markLabels();
+}
+// on narrow screens the side panel sits under the 3D view: bring it into sight after a click
+function revealInfo() { const r = $('info').getBoundingClientRect(); if (r.top > innerHeight - 80) $('info').scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'start'}); }
+function select(kind, key) {
+  pres = -1;
+  if (focus !== kind) setFocus(kind);
+  if (fnOf(key).id !== grp) setGroup(fnOf(key).id);
+  sel = {kind, key};
+  tint(); showInfo(); syncButtons();
+}
+
+// ---------- video player
+const vd = $('vd'), vV = $('vV');
+function playVid(f, t, label) {
+  hideNow();
+  $('vT').textContent = label + ' · ' + VF[f].n;
+  $('vN').textContent = VF[f].note;
+  const go = () => { vV.currentTime = t; vV.play().catch(() => {}); };
+  if (!vV.src.endsWith(VF[f].src)) { vV.src = VF[f].src; vV.addEventListener('loadedmetadata', go, {once: true}); }
+  else go();
+  if (!vd.open) vd.showModal();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-vf]');
+  if (b) playVid(b.dataset.vf, parseFloat(b.dataset.vt), b.dataset.vl);
+});
+$('vX').onclick = () => vd.close();
+vd.addEventListener('close', () => vV.pause());
+vd.addEventListener('click', e => { if (e.target === vd) vd.close(); });
+
+// ---------- focus, explode, camera
+const camGoal = {pos: new THREE.Vector3(0.3, 1.7, 3.8), tgt: new THREE.Vector3(0, 0.42, 0), t: 1};
+function fit(kind) {      // frame the fully exploded robot (or the chosen group) from the front-left, leaving room for callouts
+  const R = robots[kind], only = grp && focus === kind;
+  const s = only ? ease(R.et) * amt : 1;
+  for (const k in R.groups) { const g = R.groups[k]; g.node.position.copy(g.home).addScaledVector(g.off, s); }
+  R.root.updateMatrixWorld(true);
+  const bx = new THREE.Box3(); for (const k in R.groups) if (!only || inGrp(kind, k)) bx.expandByObject(R.groups[k].node);
+  const sph = bx.getBoundingSphere(new THREE.Sphere());
+  if (only) sph.radius = Math.max(sph.radius, 0.2);
+  for (const k in R.groups) { const g = R.groups[k]; g.node.position.copy(g.home).addScaledVector(g.off, ease(R.e) * amt); }
+  const dir = r2t(VIEW_R).normalize().applyQuaternion(R.root.quaternion);
+  const fov = THREE.MathUtils.degToRad(cam.fov) / 2, fovx = Math.atan(Math.tan(fov) * cam.aspect * 0.74);   // callouts take about a quarter of the width
+  const d = sph.radius / Math.sin(Math.min(fov * 0.97, fovx)) * (only ? 1.5 : 0.86);   // the sphere is loose around a box
+  camGoal.tgt.copy(sph.center); camGoal.pos.copy(sph.center).addScaledVector(dir, d);
+}
+function setFocus(kind) {
+  if (!presDrive) pres = -1;
+  focus = kind; grp = null; flash = 0;
+  for (const k in robots) robots[k].keepEt = undefined;
+  for (const k in robots) robots[k].root.visible = !kind || k === kind;
+  if (kind) fit(kind);
+  else { camGoal.tgt.set(0, 0.42, 0); camGoal.pos.set(0.3, 1.7, 3.8); for (const k in robots) robots[k].et = 0; }
+  camGoal.t = 0;
+  if (!kind || (sel && sel.kind !== kind)) sel = null;
+  $('cap').textContent = kind ? 'Tách rời: robot chia thành từng nhóm chức năng · bấm một nhóm để xem các cơ cấu và nhiệm vụ của nhóm' : 'Bấm vào robot để tách cơ cấu';
+  hideNow(); showInfo(); syncButtons();
+}
+function toggleExplode() {
+  if (!focus) { setFocus('TR'); robots.TR.et = 1; syncButtons(); return; }
+  const R = robots[focus];
+  R.et = R.et > 0.5 ? 0 : 1;
+  if (!R.et && !grp) { sel = null; tint(); showInfo(); }
+  if (grp) { fit(focus); camGoal.t = 0; }
+  syncButtons();
+}
+function syncButtons() {
+  $('bTR').classList.toggle('on', focus === 'TR');
+  $('bBR').classList.toggle('on', focus === 'BR');
+  $('bAll').classList.toggle('on', !focus);
+  const ex = focus && robots[focus].et > 0.5;
+  $('bEx').textContent = ex ? 'Lắp lại' : 'Tách rời';
+  $('bEx').classList.toggle('on', !!ex);
+  $('bSpin').classList.toggle('on', spin);
+  $('bPres').classList.toggle('on', pres >= 0);
+  $('bPres').textContent = pres >= 0 ? 'Thoát thuyết trình' : 'Thuyết trình';
+}
+$('bTR').onclick = () => setFocus('TR');
+$('bBR').onclick = () => setFocus('BR');
+$('bAll').onclick = () => setFocus(null);
+$('bEx').onclick = toggleExplode;
+$('bSpin').onclick = () => { spin = !spin; syncButtons(); };
+$('bPres').onclick = () => pres >= 0 ? exitPres() : goPres(0);
+$('amt').oninput = e => { amt = e.target.value / 100; };
+
+// click: robot assembled -> focus + explode; exploded -> select the part. hover: the purpose / why card
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null;
+function hit(e) {
+  const r = cv.getBoundingClientRect();
+  ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, cam);
+  return ray.intersectObjects(pickables.filter(o => robots[o.userData.kind].root.visible && inGrp(o.userData.kind, o.userData.key)), false)[0];
+}
+cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; hideNow(); });
+cv.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  const h = hit(e);
+  if (!h) return;
+  const {kind, key} = h.object.userData;
+  const R = robots[kind];
+  if (focus !== kind || (R.et < 0.5 && !grp)) { setFocus(kind); R.et = 1; syncButtons(); }
+  else if (!grp) { setGroup(fnOf(key).id); revealInfo(); }
+  else { select(kind, key); revealInfo(); }
+});
+cv.addEventListener('pointermove', e => {
+  if (e.buttons || e.pointerType === 'touch') return;
+  const h = hit(e);
+  cv.classList.toggle('hot', !!h);
+  // the card only once the robot is taken apart: on the assembled robot a click is the next step
+  const hk = h && h.object.userData;
+  if (hk && focus === hk.kind && grp) showTip(hk.kind, hk.key, {x: e.clientX, y: e.clientY}, false);
+  else if (hk && focus === hk.kind && robots[focus].e > 0.9) showGroupTip(hk.kind, fnOf(hk.key).id, {x: e.clientX, y: e.clientY}, false);
+  else if (hov) hideSoon();
+});
+cv.addEventListener('pointerleave', () => { if (hov) hideSoon(); });
+addEventListener('keydown', e => {
+  if (vd.open || e.target.tagName === 'INPUT') return;
+  if (pres >= 0 && ['PageDown', 'PageUp', 'ArrowRight', 'ArrowLeft', 'Escape'].includes(e.key)) {
+    e.preventDefault();
+    if (e.key === 'Escape') exitPres();
+    else goPres(pres + (e.key === 'PageDown' || e.key === 'ArrowRight' ? 1 : -1));
+    return;
+  }
+  if (e.key === 't' || e.key === 'T') { pres >= 0 ? exitPres() : goPres(0); return; }
+  if (e.key === 'PageDown') { e.preventDefault(); goPres(0); return; }
+  if (e.key === '1') setFocus('TR');
+  else if (e.key === '2') setFocus('BR');
+  else if (e.key === '0') setFocus(null);
+  else if (e.key === ' ') { e.preventDefault(); toggleExplode(); }
+  else if (e.key === 's' || e.key === 'S') location.href = 'slide/';
+  else if (e.key === 'Escape') hideNow();
+  else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && focus) {
+    e.preventDefault();
+    const ids = ['', ...fnList(focus).map(f => f.id)], i = ids.indexOf(grp || '');
+    setGroup(ids[(i + (e.key === 'ArrowDown' ? 1 : ids.length - 1)) % ids.length]);
+  }
+  else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && focus) {
+    const ks = list(focus).filter(k => inGrp(focus, k) && (grp || k !== 'frame'));
+    const i = sel ? ks.indexOf(sel.key) : -1;
+    const n = e.key === 'ArrowRight' ? (i + 1) % ks.length : (i - 1 + ks.length) % ks.length;
+    select(focus, ks[n]);
+  }
+});
+
+// #tr, #br, #tr-tach, #br-tach, #tr-tach-tee, #br-tach-nhom-leo: open straight on a robot (handy for the talk)
+function route(now) {
+  const pm = location.hash.match(/^#thuyet-trinh-(\d)$/);
+  if (pm) { goPres(Math.min(PRES.length, Math.max(1, +pm[1])) - 1); if (now) { camGoal.t = 1; cam.position.copy(camGoal.pos); ctl.target.copy(camGoal.tgt); } return; }
+  const m = location.hash.match(/^#(tr|br)(-tach)?(?:-nhom-([a-z]+)|-([a-z]+))?$/);
+  if (!m) return;
+  const kind = m[1].toUpperCase();
+  setFocus(kind);
+  robots[kind].et = m[2] ? 1 : 0;
+  if (m[3] && FN.some(f => f.id === m[3])) setGroup(m[3]);
+  if (m[4]) { const k = Object.keys(robots[kind].groups).find(g => base(g) === m[4]); if (k) select(kind, k); }
+  if (now) { robots[kind].e = robots[kind].et; camGoal.t = 1; cam.position.copy(camGoal.pos); ctl.target.copy(camGoal.tgt); }
+  syncButtons();
+}
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  for (const k in robots) {
+    const R = robots[k];
+    R.e = still ? R.et : R.e + Math.sign(R.et - R.e) * Math.min(Math.abs(R.et - R.e), dt * 1.4);
+    const s = ease(R.e) * amt;
+    for (const key in R.groups) { const g = R.groups[key]; g.node.position.copy(g.home).addScaledVector(g.off, s); }
+    if (spin && R.root.visible && !still) R.root.rotation.y += dt * 0.3;
+  }
+  for (const o of pickables) {
+    const u = o.userData, t = inGrp(u.kind, u.key) ? 1 : 0.06, m = o.material;
+    if (u.cur === undefined) { u.cur = 1; u.b = {op: m.opacity, tr: m.transparent, dw: m.depthWrite}; }
+    if (u.cur === t) continue;
+    u.cur = still ? t : u.cur + (t - u.cur) * Math.min(1, dt * 6);
+    if (Math.abs(u.cur - t) < 0.01) u.cur = t;
+    const tr = u.b.tr || u.cur < 0.999;
+    if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
+    m.opacity = u.b.op * u.cur; m.depthWrite = u.b.dw && u.cur > 0.6; o.castShadow = u.cur > 0.6;
+  }
+  if (flash > 0) { flash = still ? 0 : Math.max(0, flash - dt * 0.9); tint(); }
+  if (camGoal.t < 1) {
+    camGoal.t = Math.min(1, camGoal.t + dt * 0.8);
+    const a = still || camGoal.t === 1 ? 1 : 1 - Math.exp(-dt * 4);
+    cam.position.lerp(camGoal.pos, a); ctl.target.lerp(camGoal.tgt, a);
+  }
+  ctl.update();
+  renderZoom(now);
+  renderer.render(scene, cam);
+  placeLabels();
+  requestAnimationFrame(frame);
+}
+function size() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+  if (focus && robots[focus]) { fit(focus); camGoal.t = 0; }
+}
+new ResizeObserver(size).observe(view);
+document.fonts && document.fonts.ready.then(() => { for (const k in robots) for (const g of Object.values(robots[k].groups)) g.lw = 0; });
+
+// ---------- load
+const loader = new THREE.GLTFLoader();
+const got = {TR: 0, BR: 0};
+const prog = () => { $('load').textContent = `Đang tải mô hình 3D… ${((got.TR + got.BR) / 1048576).toFixed(1)} MB`; };
+// The models are glTF JSON with the mesh buffer embedded as base64. The page decodes it and hands the loader a
+// GLB in memory, so nothing fetches a data: URL.
+async function load(kind) {
+  const res = await fetch(kind + '.gltf.json', {cache: 'no-cache'});
+  if (!res.ok) throw new Error(kind + ': HTTP ' + res.status);
+  const rd = res.body.getReader(), parts = [];
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got[kind] += value.length; prog(); }
+  const j = JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+  const raw = atob(j.buffers[0].uri.split(',')[1]);
+  delete j.buffers[0].uri;
+  const pad = n => (4 - n % 4) % 4;
+  const js = new TextEncoder().encode(JSON.stringify(j)), jl = js.length + pad(js.length), bl = raw.length + pad(raw.length);
+  const glb = new Uint8Array(28 + jl + bl), dv = new DataView(glb.buffer);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, glb.length, true);
+  dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true); glb.set(js, 20); glb.fill(32, 20 + js.length, 20 + jl);
+  dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true);
+  for (let i = 0; i < raw.length; i++) glb[28 + jl + i] = raw.charCodeAt(i);
+  return new Promise((ok, bad) => loader.parse(glb.buffer, '', ok, bad));
+}
+cam.position.copy(camGoal.pos); ctl.target.copy(camGoal.tgt);
+$('iText').textContent = INTRO;
+Promise.all([load('TR'), load('BR')]).then(([a, b]) => {
+  addRobot('TR', a); addRobot('BR', b);
+  makeLabels(); showInfo(); syncButtons();
+  $('load').style.display = 'none';
+  route(true);
+  addEventListener('hashchange', () => route(false));
+  requestAnimationFrame(frame);
+}).catch(err => { $('load').textContent = 'Không tải được mô hình 3D: ' + err.message; });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+/* Local slide viewer: a 1920x1080 stage scaled to the window, one slide shown at a time. */
+html, body { margin: 0; height: 100%; background: #0b0d10; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+#stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; box-sizing: border-box; overflow: hidden; }
+#stage > section:not(.on) { display: none !important; }
+:where(#stage h1, #stage h2, #stage h3, #stage p) { margin: 0; }
+#stage a { color: inherit; }
+#stage img { display: block; }
+
+/* tables: the Slides app pads cells and draws hairlines; do the same here */
+#stage .tb { border-collapse: collapse; }
+#stage .tb th, #stage .tb td { padding: .35em .6em; text-align: left; vertical-align: top; }
+#stage .tb th { font-weight: 700; }
+#stage .dk .tb th, #stage .dk .tb td, #stage .dk2 .tb th, #stage .dk2 .tb td { border-bottom: 1px solid #3a4049; }
+#stage .lt .tb th, #stage .lt .tb td { border-bottom: 1px solid #cfc9bd; }
+
+/* controls */
+#hud { position: fixed; right: 16px; bottom: 14px; display: flex; gap: 6px; align-items: center;
+  font: 600 14px 'Be Vietnam Pro', Arial, sans-serif; color: #e9e6e0; background: rgba(16,18,22,.82);
+  border: 1px solid #2c3138; border-radius: 10px; padding: 6px; transition: opacity .3s; z-index: 5; }
+#hud.idle { opacity: 0; pointer-events: none; }
+#hud button, #hud a { font: inherit; color: inherit; background: #23272e; border: 0; border-radius: 7px;
+  padding: 7px 12px; cursor: pointer; text-decoration: none; }
+#hud button:hover, #hud a:hover { background: #e03a3e; }
+#hud #b3d { background: #e03a3e; }
+#pg { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+#notes { position: fixed; left: 16px; right: 16px; bottom: 70px; max-height: 32vh; overflow: auto; display: none;
+  font: 400 18px/1.5 'Be Vietnam Pro', Arial, sans-serif; color: #f2efe9; background: rgba(16,18,22,.92);
+  border: 1px solid #2c3138; border-radius: 10px; padding: 14px 18px; z-index: 4; }
+body.shownotes #notes { display: block; }
+
+/* presenter window (?nguoinoi): slide on the left, notes on the right */
+body.presenter { background: #15181c; }
+body.presenter #hud { left: 16px; right: auto; }
+body.presenter #notes { display: none !important; }
+#pp { display: none; }
+body.presenter #pp { display: flex; flex-direction: column; gap: 14px; position: fixed; top: 16px; right: 16px; bottom: 16px;
+  width: 36%; font-family: 'Be Vietnam Pro', Arial, sans-serif; color: #f2efe9; }
+#pp .clock { display: flex; justify-content: space-between; font: 700 34px 'Saira', Arial, sans-serif; }
+#pp .clock button { font: 600 14px 'Be Vietnam Pro', Arial, sans-serif; color: #f2efe9; background: #23272e; border: 0;
+  border-radius: 7px; padding: 6px 12px; cursor: pointer; }
+#pp .lbl { font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #ef5b5f; }
+#pp .now { font: 700 26px/1.2 'Saira', Arial, sans-serif; }
+#pp .txt { flex: 1; overflow: auto; font-size: 22px; line-height: 1.55; background: #1f2329; border-radius: 10px; padding: 16px 18px; }
+#pp .next { font-size: 18px; color: #b3b9c2; }
