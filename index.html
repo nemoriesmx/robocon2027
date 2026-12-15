@@ -7,98 +7,146 @@
 <meta name="claude:search" content="Trang trình diễn 3D hai robot TR và BR cho Robocon 2027. Bấm vào một robot để các cơ cấu tách rời ra như bản vẽ tách lớp có đánh số và đường dẫn; di chuột vào từng cơ cấu để xem ảnh phóng to của nó, bấm vào để xem nó dùng để làm gì, vì sao thiết kế như vậy, và mở video mô phỏng đúng đoạn. Nền sáng, lưới kỹ thuật, chữ IBM Plex.">
 <link rel="stylesheet" href="vendor/fonts/plex.css">
 <style>
-:root{color-scheme:light;--bg:#f3f1ec;--stage:#e9e7e2;--panel:#fbfaf7;--line:#d8d4cb;--line2:#e6e2da;--ink:#1b1e22;--ink2:#3a3f46;--mute:#6a7078;--red:#c8232a;--redd:#a51d23;
+:root{color-scheme:light;
+  --bg:#eef1f4;--stage:#e3e8ed;--ink:#0f1720;--ink2:#334050;--mute:#677585;--red:#e0262f;--redd:#b81d25;
+  --glass:rgba(250,252,254,.72);--glass2:rgba(255,255,255,.86);--edge:rgba(255,255,255,.75);
+  --line:rgba(22,40,60,.13);--line2:rgba(22,40,60,.07);--shadow:0 18px 50px -18px rgba(16,32,52,.35),0 2px 6px rgba(16,32,52,.06);
+  --r:14px;--occ:0px;
   --sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{font-family:var(--sans);line-height:1.15;margin:0;letter-spacing:-.01em}
 code{font-family:var(--mono);font-size:.92em}
-.kick{font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0}
+.kick{font:500 11.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0}
 .kick.r{color:var(--red)}
 
-/* header */
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;padding:28px max(4vw,16px) 20px}
-.top h1{font-size:clamp(28px,3vw,38px);font-weight:600;margin-top:6px}
+/* header: a slim instrument bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;padding:14px max(2.2vw,16px);
+  background:linear-gradient(180deg,#f7f9fb,#eef1f4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--ink);color:#fff;font:600 13px/1 var(--mono);letter-spacing:.02em;position:relative;overflow:hidden}
+.mark::after{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:var(--red)}
+.top h1{font-size:clamp(22px,2.2vw,28px);font-weight:600;margin-top:2px}
 .top nav{display:flex;gap:10px;align-items:center}
-.toslide{font:500 15px var(--sans);color:var(--ink);text-decoration:none;border:1px solid var(--ink);border-radius:4px;padding:9px 16px}
-.toslide:hover{background:var(--ink);color:#fff}
+.live{font:500 12px var(--mono);color:var(--mute);display:flex;align-items:center;gap:8px;letter-spacing:.04em}
+.live i{width:7px;height:7px;border-radius:50%;background:#1fbf75;box-shadow:0 0 0 4px rgba(31,191,117,.16)}
+.toslide{font:500 14px var(--sans);color:#fff;text-decoration:none;background:var(--ink);border-radius:999px;padding:9px 18px;transition:background .2s,transform .2s}
+.toslide:hover{background:var(--red);transform:translateY(-1px)}
 
-/* stage */
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;border-block:1px solid var(--line);background:var(--stage)}
-.view{position:relative;height:min(78vh,800px);min-height:480px}
+/* stage: the 3D view fills the width; the panel floats over its right side */
+.wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 400px;background:var(--stage)}
+.view{grid-column:1/-1;grid-row:1;position:relative;height:max(560px,calc(100vh - 73px));max-height:960px}
+.view::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(120% 90% at 40% 45%,transparent 55%,rgba(30,50,75,.10) 100%)}
 canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
 canvas.hot{cursor:pointer}
-.cap{position:absolute;left:16px;top:14px;margin:0;font:400 12px/1.4 var(--mono);color:var(--mute);pointer-events:none}
-.fnbar{position:absolute;left:16px;right:16px;top:38px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:2}
-.fnbar .lead{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-right:4px}
-.fnbar button{min-height:32px;padding:0 12px;font-size:13px;display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.92)}
+/* HUD frame: corner ticks round the visible part of the stage */
+.hud{position:absolute;inset:12px calc(var(--occ) + 12px) 12px 12px;pointer-events:none;z-index:1}
+.hud i{position:absolute;width:22px;height:22px;border:0 solid rgba(30,45,62,.38)}
+.hud i:nth-child(1){left:0;top:0;border-width:1.5px 0 0 1.5px}
+.hud i:nth-child(2){right:0;top:0;border-width:1.5px 1.5px 0 0}
+.hud i:nth-child(3){left:0;bottom:0;border-width:0 0 1.5px 1.5px}
+.hud i:nth-child(4){right:0;bottom:0;border-width:0 1.5px 1.5px 0}
+.cap{position:absolute;left:24px;top:22px;margin:0;z-index:2;font:500 11.5px/1.4 var(--mono);letter-spacing:.04em;color:var(--ink2);pointer-events:none;
+  display:flex;align-items:center;gap:8px;max-width:calc(100% - var(--occ) - 48px)}
+.cap::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(224,38,47,.18)}
+.fnbar{position:absolute;left:24px;right:calc(var(--occ) + 24px);top:48px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:3}
+.fnbar .lead{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-right:4px}
+.fnbar button{min-height:32px;padding:0 13px;font-size:13px;display:inline-flex;align-items:center;gap:7px}
 .fnbar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font:400 14px var(--mono);pointer-events:none}
-#labels,#leaders{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#load{position:absolute;inset:0;right:var(--occ);display:grid;place-items:center;color:var(--mute);font:400 14px var(--mono);pointer-events:none;z-index:2}
+#labels,#leaders{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
 #leaders{width:100%;height:100%}
-#leaders path{fill:none;stroke:#7d828a;stroke-width:1}
-#leaders circle{fill:#fff;stroke:#4a5058;stroke-width:1.2}
+#leaders path{fill:none;stroke:#7d8996;stroke-width:1}
+#leaders circle{fill:#fff;stroke:#3e4a57;stroke-width:1.2}
 #leaders .sel path,#leaders .hov path{stroke:var(--red);stroke-width:1.5}
 #leaders .sel circle,#leaders .hov circle{stroke:var(--red);fill:var(--red)}
-.lab{position:absolute;display:flex;align-items:baseline;gap:7px;padding:2px 8px;border-radius:3px;font:500 14px/1.5 var(--sans);color:var(--ink);white-space:nowrap;pointer-events:auto;cursor:pointer;background:rgba(243,241,236,.9);transition:opacity .2s}
+.lab{position:absolute;display:flex;align-items:baseline;gap:7px;padding:3px 10px;border-radius:999px;font:500 14px/1.5 var(--sans);color:var(--ink);white-space:nowrap;pointer-events:auto;cursor:pointer;
+  background:rgba(255,255,255,.78);border:1px solid var(--edge);box-shadow:0 4px 14px -6px rgba(16,32,52,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .2s,background .15s,color .15s}
 .lab .n{font:600 12px var(--mono);color:var(--gc,var(--mute))}
 .lab.L{transform:translate(-100%,-50%)}
 .lab.R{transform:translate(0,-50%)}
-.lab:hover,.lab.hov{color:var(--red)}
+.lab:hover,.lab.hov{color:var(--red);background:#fff}
 .lab:hover .n,.lab.hov .n{color:var(--red)}
-.lab.sel{background:var(--red);color:#fff}
+.lab.sel{background:var(--red);color:#fff;border-color:var(--red)}
 .lab.sel .n{color:#ffd9da}
-.lab>i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--gc);align-self:center}
+.lab:has(>span){border-radius:12px;padding:4px 12px 4px 10px}
+.lab>i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--gc);align-self:center;box-shadow:0 0 0 3px color-mix(in srgb,var(--gc) 22%,transparent)}
 .lab>span{display:flex;flex-direction:column;line-height:1.25;padding:2px 0}
 .lab b{font-weight:600;font-size:15px}
-.lab small{font:400 13px/1.3 var(--sans);color:var(--mute)}
+.lab small{font:400 12.5px/1.3 var(--sans);color:var(--mute)}
 .lab:hover small,.lab.hov small{color:var(--red)}
-#tip .task,.why .task{font-weight:600;color:var(--ink);margin:0 0 8px}
-.tag{position:absolute;transform:translate(-50%,-100%);text-align:center;pointer-events:none;font:600 20px/1.1 var(--sans);color:var(--ink)}
-.tag small{display:block;font:400 12px var(--mono);color:var(--mute);margin-top:3px}
+.why .task{font-weight:600;color:var(--ink);margin:0 0 8px}
+.tag{position:absolute;transform:translate(-50%,-100%);text-align:center;pointer-events:none;font:600 22px/1.1 var(--sans);color:var(--ink)}
+.tag small{display:block;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:4px}
 
-.bar{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;background:#fff;overflow:hidden}
-.seg button{border:0;border-radius:0;border-right:1px solid var(--line)}
-.seg button:last-child{border-right:0}
-button{font:500 14px var(--sans);min-height:40px;padding:0 15px;border-radius:4px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-button:hover{background:#f1efea}
+/* control dock, centred on the visible part of the stage */
+.bar{position:absolute;left:16px;right:calc(var(--occ) + 16px);bottom:20px;display:flex;justify-content:center;z-index:3;pointer-events:none}
+.dock{pointer-events:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:6px;border-radius:999px;
+  background:var(--glass);border:1px solid var(--edge);box-shadow:var(--shadow);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3)}
+.dock .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(22,40,60,.06)}
+.seg button{border:0;min-height:34px;background:transparent}
+button{font:500 14px var(--sans);min-height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.85);color:var(--ink);cursor:pointer;transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
+button:hover{background:#fff;border-color:rgba(22,40,60,.25)}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-button.on,.seg button.on{background:var(--ink);color:#fff}
-.amt{display:flex;align-items:center;gap:10px;margin-left:auto;font:400 13px var(--mono);color:var(--mute);background:#fff;padding:0 12px;border-radius:4px;min-height:40px;border:1px solid var(--line)}
-.amt input{width:110px;accent-color:var(--ink)}
+button.on,.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 4px 12px -4px rgba(15,23,32,.5)}
+.amt{display:flex;align-items:center;gap:10px;font:500 12px var(--mono);letter-spacing:.04em;color:var(--mute);padding:0 12px 0 14px;min-height:38px}
+.amt input{width:110px;accent-color:var(--red)}
 
-/* side panel */
-aside{background:var(--panel);border-left:1px solid var(--line);padding:24px 26px;display:flex;flex-direction:column;gap:16px;max-height:min(78vh,800px);min-height:480px;overflow:auto}
+/* side panel: frosted glass over the stage */
+aside{grid-column:2;grid-row:1;z-index:4;align-self:start;margin:14px 14px 14px 0;height:calc(100% - 28px);
+  background:var(--glass);border:1px solid var(--edge);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);
+  padding:16px 20px 18px;display:flex;flex-direction:column;gap:14px;overflow:auto;scrollbar-width:thin}
 aside h2{font-size:24px;font-weight:600;margin-top:-6px}
 aside p{margin:0}
-#iText{color:var(--ink2)}
+#iText{color:var(--ink2);font-size:15px}
 .why{display:grid;gap:12px}
-.why h4,.sub{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin:0 0 4px}
+.why h4,.sub{font:500 11px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--red);margin:0 0 5px;display:flex;align-items:center;gap:8px}
+.why h4::before,.sub::before{content:"";width:12px;height:2px;background:currentColor;border-radius:2px}
 .why p{font-size:15px;color:var(--ink2)}
-.facts{margin:0;padding:0;list-style:none;border-top:1px solid var(--line2)}
+.facts{margin:0;padding:0;list-style:none;display:grid;gap:6px}
 .facts:empty{display:none}
-.facts li{padding:7px 0;border-bottom:1px solid var(--line2);color:var(--ink2);font-size:14px}
+.facts li{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.7);border:1px solid var(--line2);color:var(--ink2);font-size:14px;line-height:1.45}
+
+/* preview card: image + information of what the pointer is on (or what is selected) */
+.pv{margin:0 -6px;position:sticky;top:-16px;z-index:2;padding:6px;border-radius:12px;background:var(--glass2);border:1px solid var(--line2);box-shadow:0 10px 26px -16px rgba(16,32,52,.45)}
+.pv[hidden]{display:none}
+.pvimg{position:relative;border-radius:9px;overflow:hidden;background:#dfe5eb}
+.pvimg canvas{display:block;width:100%;height:auto;aspect-ratio:340/220;cursor:default}
+.pvimg::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(rgba(30,50,75,.07) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(30,50,75,.07) 1px,transparent 1px) 0 0/22px 22px}
+.pvst{position:absolute;left:8px;top:8px;z-index:1;font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);background:rgba(255,255,255,.85);border-radius:999px;padding:5px 8px 5px 18px}
+.pvst::before{content:"";position:absolute;left:8px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#7d8996}
+.pv.h .pvst::before{background:var(--red);animation:pulse 1.2s ease-in-out infinite}
+.pv figcaption{padding:10px 6px 4px}
+.pv h3{font-size:18px;font-weight:600;margin:3px 0 4px}
+.pv figcaption{min-height:112px}
+.pv figcaption p:last-child{font-size:14px;line-height:1.5;color:var(--ink2)}
+.pv figcaption p.hint2{color:var(--mute);font-size:13px}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(224,38,47,.0),0 0 0 2px rgba(224,38,47,.35)}}
+
 /* presentation mode: one function group per step, problem -> solution -> evidence -> risk, plus a judge question */
 .pres{display:grid;gap:12px}
 .pres .steps{display:flex;gap:4px}
-.pres .steps button{all:unset;cursor:pointer;flex:1;height:5px;border-radius:3px;background:var(--line)}
+.pres .steps button{all:unset;cursor:pointer;flex:1;height:5px;border-radius:3px;background:rgba(22,40,60,.14)}
 .pres .steps button.on{background:var(--red)}
-.pres .steps button.done{background:#c9b8b3}
+.pres .steps button.done{background:#d7a9ab}
 .pres dl{margin:0;display:grid;gap:10px}
-.pres dt{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.pres dt{font:500 11px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--red)}
 .pres dd{margin:2px 0 0;font-size:14px;line-height:1.55;color:var(--ink2)}
-.pres details{border:1px solid var(--line);border-radius:4px;padding:8px 10px;background:#fff}
+.pres details{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:rgba(255,255,255,.75)}
 .pres summary{cursor:pointer;font-weight:600;font-size:14px}
 .pres details p{margin:8px 0 0;font-size:14px;line-height:1.55;color:var(--ink2)}
 .pres .nav{display:flex;gap:8px;align-items:center}
 .pres .nav button{min-height:36px;padding:0 14px}
 .pres .nav .x{margin-left:auto;color:var(--mute)}
-#bPres.on{background:var(--red);color:#fff;border-color:var(--red)}
+#bPres.on{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 4px 14px -4px rgba(224,38,47,.6)}
 .vids{display:flex;flex-direction:column;gap:6px}
-.vids button{min-height:38px;padding:0 12px;font-size:14px;text-align:left;display:flex;gap:10px;align-items:center;justify-content:flex-start;background:#fff}
-.vids button b{color:var(--red);font-size:11px}
+.vids button{min-height:40px;padding:0 14px 0 6px;font-size:14px;text-align:left;display:flex;gap:10px;align-items:center;justify-content:flex-start;border-radius:12px}
+.vids button b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-size:10px}
 .vids button .tm{margin-left:auto;color:var(--mute);font:400 12px var(--mono)}
 .vids button:hover{border-color:var(--red)}
 .novid{color:var(--mute);font-size:14px}
@@ -113,76 +161,90 @@ aside p{margin:0}
 .parts button:hover,.parts button.on{color:var(--red)}
 .parts button.on .n{color:var(--red)}
 .parts button:focus-visible{outline:2px solid var(--red)}
-.hint{color:var(--mute);font:400 12px/1.6 var(--mono);margin-top:auto !important}
-
-/* hover card: only an enlarged view of the mechanism; its purpose and design show on click, in the side panel */
-#tip{position:absolute;z-index:6;width:300px;background:#fff;color:var(--ink);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:4px;box-shadow:0 12px 32px rgba(20,24,30,.16);padding:10px 12px 10px;font-size:14px;line-height:1.45;display:none;pointer-events:none}
-#tip h3{font-size:16px;font-weight:600;margin:2px 0 8px}
-#tip canvas{display:block;width:276px;height:220px;border-radius:3px;background:#e9e7e2;cursor:default}
-#tip .more{color:var(--mute);font:400 11px var(--mono);margin-top:8px}
+.hint{color:var(--mute);font:400 11.5px/1.7 var(--mono);margin-top:auto !important;padding-top:10px;border-top:1px solid var(--line2)}
 
 /* video */
-dialog#vd{width:min(1100px,94vw);border:0;border-radius:6px;padding:0;background:#111316;color:#eee;box-shadow:0 30px 80px rgba(0,0,0,.45)}
-dialog#vd::backdrop{background:rgba(20,22,26,.62)}
+dialog#vd{width:min(1100px,94vw);border:0;border-radius:16px;padding:0;background:#0d1117;color:#eee;box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden}
+dialog#vd::backdrop{background:rgba(12,18,26,.55);backdrop-filter:blur(6px)}
 #vd .vh{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px}
 #vd .vh b{font:600 16px var(--sans);flex:1}
-#vd .vh button{min-height:34px;background:#2a2e34;color:#eee;border-color:#3a4048}
+#vd .vh button{min-height:34px;background:#232a33;color:#eee;border-color:#36404c}
 #vd video{display:block;width:100%;max-height:72vh;background:#000}
 #vd .vn{margin:0;padding:10px 18px 14px;color:#b9bec5;font-size:13px}
 
 /* results */
-.band{padding:clamp(28px,4vw,48px) max(4vw,16px)}
-.band h2{font-size:clamp(22px,2.2vw,28px);font-weight:600;margin-top:6px}
-.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:1px solid var(--ink);margin-top:20px}
-.res div{padding:16px 20px 16px 0;border-bottom:1px solid var(--line)}
+.band{padding:clamp(28px,4vw,56px) max(2.2vw,16px)}
+.band h2{font-size:clamp(22px,2.2vw,30px);font-weight:600;margin-top:6px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:22px}
+.res div{padding:18px 20px;border-radius:var(--r);background:#fff;border:1px solid var(--line2);box-shadow:0 10px 30px -22px rgba(16,32,52,.5);position:relative;overflow:hidden}
+.res div::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ink)}
+.res div:nth-child(2)::before{background:var(--red)}
 .res b{display:block;font:600 clamp(30px,3vw,40px)/1.1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .res b.r{color:var(--red)}
 .res span{display:block;color:var(--mute);font-size:14px;margin-top:6px;max-width:26ch}
-.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px 48px;margin-top:32px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:20px}
+.roles>div{padding:20px 24px;border-radius:var(--r);background:#fff;border:1px solid var(--line2)}
 .roles h3{font-size:18px;font-weight:600}
 .roles ol{margin:10px 0 0;padding-left:22px;color:var(--ink2)}
 .roles li{margin:6px 0}
 .roles li::marker{font-family:var(--mono);color:var(--mute)}
 .note{color:var(--mute);font-size:14px;margin-top:16px;max-width:90ch}
-@media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);max-height:none;min-height:0}.view{height:64vh;min-height:400px}.amt{margin-left:0}}
-@media(prefers-reduced-motion:reduce){.lab{transition:none}}
+@media(max-width:960px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  .view{grid-column:1;height:66vh;min-height:420px}
+  aside{grid-column:1;grid-row:2;margin:12px;height:auto;max-height:none}
+  .pv{position:static}
+  .dock{border-radius:18px}
+  .dock .sep{display:none}
+  .live{display:none}
+}
+@media(prefers-reduced-motion:reduce){.lab{transition:none}.pv.h .pvst::before{animation:none}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div>
-    <p class="kick">Robocon 2027 · Hồ sơ kỹ thuật</p>
-    <h1>Robot TR và BR</h1>
+  <div class="brand">
+    <span class="mark" aria-hidden="true">RC27</span>
+    <div>
+      <p class="kick">ABU Robocon 2027 · Hồ sơ kỹ thuật</p>
+      <h1>Robot TR và BR</h1>
+    </div>
   </div>
-  <nav><a class="toslide" href="slide/" title="Bộ slide (phím S)">Bộ slide →</a></nav>
+  <nav><span class="live"><i></i>Mô hình 3D · bản v12</span><a class="toslide" href="slide/" title="Bộ slide (phím S)">Bộ slide →</a></nav>
 </header>
 
 <section class="wrap">
   <div class="view" id="view">
     <canvas id="cv"></canvas>
+    <div class="hud" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <svg id="leaders" aria-hidden="true"></svg>
     <div id="labels"></div>
     <p class="cap" id="cap">Bấm vào robot để tách cơ cấu</p>
     <div class="fnbar" id="fnbar" role="group" aria-label="Nhóm chức năng" style="display:none"></div>
-    <div id="tip" role="tooltip"></div>
     <div id="load">Đang tải mô hình 3D…</div>
-    <div class="bar">
+    <div class="bar"><div class="dock">
       <div class="seg" role="group" aria-label="Chọn robot">
         <button id="bTR">TR</button><button id="bBR">BR</button><button id="bAll" class="on">Cả hai</button>
       </div>
+      <span class="sep" aria-hidden="true"></span>
       <button id="bEx">Tách rời</button>
       <button id="bSpin">Tự xoay</button>
       <button id="bPres" title="Đi lần lượt qua 6 nhóm cơ cấu (phím T; PageDown / → để sang phần sau)">Thuyết trình</button>
+      <span class="sep" aria-hidden="true"></span>
       <label class="amt" for="amt">độ tách <input id="amt" type="range" min="0" max="100" value="100"></label>
-    </div>
+    </div></div>
   </div>
   <aside id="info">
+    <figure class="pv" id="pv" hidden aria-live="polite">
+      <div class="pvimg"><canvas id="pvCv" aria-label="Ảnh phóng to cơ cấu"></canvas><span class="pvst" id="pvSt">Đang trỏ</span></div>
+      <figcaption><p class="kick r" id="pvWho"></p><h3 id="pvName"></h3><p id="pvText"></p></figcaption>
+    </figure>
     <p class="kick r" id="iWho">Hai robot của đội</p>
     <h2 id="iName">Chọn một robot</h2>
     <p id="iText"></p>
     <div id="iMore"></div>
     <ul class="facts" id="iFacts"></ul>
-    <div class="parts" id="parts"><p class="sub">Các nhóm chức năng</p><ol id="chips"></ol></div>
+    <div class="parts" id="parts" style="display:none"><p class="sub">Các nhóm chức năng</p><ol id="chips"></ol></div>
     <p class="hint">1 = TR · 2 = BR · 0 = cả hai<br>Space = tách / lắp · ↑ ↓ = nhóm chức năng · ← → = cơ cấu<br>S = bộ slide · T = thuyết trình · kéo chuột để xoay, cuộn để phóng to</p>
   </aside>
 </section>
@@ -484,13 +546,43 @@ fetch('vendor/studio_small_08_1k.hdr').then(r => r.arrayBuffer()).then(buf => {
   scene.environment = pm.fromEquirectangular(t).texture;
   t.dispose();
 }).catch(e => console.warn('studio HDRI not loaded, keeping the room light', e));
-const BG = '#e9e7e2';
+const BG = '#e3e8ed';
 scene.background = new THREE.Color(BG);
 scene.fog = new THREE.Fog(BG, 6, 14);
 const cam = new THREE.PerspectiveCamera(32, 1, 0.05, 40);
 const ctl = new THREE.OrbitControls(cam, cv);
-ctl.enableDamping = true; ctl.minDistance = 0.8; ctl.maxDistance = 8; ctl.maxPolarAngle = Math.PI * 0.49;
-scene.add(new THREE.HemisphereLight('#ffffff', '#cfc7ba', 0.35));
+ctl.enableDamping = true; ctl.dampingFactor = 0.08; ctl.rotateSpeed = 0.8; ctl.minDistance = 0.35; ctl.maxDistance = 8; ctl.maxPolarAngle = Math.PI * 0.49;
+// Smooth wheel zoom towards the point under the pointer. OrbitControls (r147) applies each wheel notch at once,
+// which steps; here every notch only moves a goal distance and the camera eases to it frame by frame.
+// Pinch zoom on touch screens stays with OrbitControls.
+const zoom = {goal: 0, p: new THREE.Vector3(), on: false};
+const zPlane = new THREE.Plane(), zRay = new THREE.Raycaster(), zN = new THREE.Vector2();
+cv.parentElement.addEventListener('wheel', e => {
+  e.preventDefault(); e.stopPropagation();
+  camGoal.t = 1;                                        // the user takes over from a camera move
+  const d = cam.position.distanceTo(ctl.target);
+  const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+  const from = zoom.on ? zoom.goal : d;
+  zoom.goal = THREE.MathUtils.clamp(from * Math.exp(THREE.MathUtils.clamp(dy, -240, 240) * 0.0012), ctl.minDistance, ctl.maxDistance);
+  // zoom about the point under the pointer, on the plane through the orbit centre facing the camera
+  const r = cv.getBoundingClientRect();
+  zN.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  zRay.setFromCamera(zN, cam);
+  zPlane.setFromNormalAndCoplanarPoint(cam.getWorldDirection(new THREE.Vector3()), ctl.target);
+  if (!zRay.ray.intersectPlane(zPlane, zoom.p)) zoom.p.copy(ctl.target);
+  zoom.on = true;
+}, {capture: true, passive: false});
+function stepZoom(dt) {
+  if (!zoom.on) return;
+  const d = cam.position.distanceTo(ctl.target);
+  const k = still ? 1 : 1 - Math.exp(-dt * 11);
+  const s = Math.exp(Math.log(zoom.goal / d) * k);       // scale the orbit about the pointer point
+  cam.position.sub(zoom.p).multiplyScalar(s).add(zoom.p);
+  ctl.target.sub(zoom.p).multiplyScalar(s).add(zoom.p);
+  if (Math.abs(Math.log(zoom.goal / (d * s))) < 0.002) zoom.on = false;
+}
+ctl.addEventListener('start', () => { camGoal.t = 1; });
+scene.add(new THREE.HemisphereLight('#ffffff', '#c3ccd6', 0.35));
 const sun = new THREE.DirectionalLight('#fff4e6', 2.1);
 sun.position.set(2.2, 4.8, 3.0); sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
@@ -499,9 +591,9 @@ Object.assign(sun.shadow.camera, {left: -2.8, right: 2.8, top: 2.8, bottom: -2.8
 scene.add(sun);
 const fill = new THREE.DirectionalLight('#e3ecff', 0.55); fill.position.set(-3, 2.4, 1.8); scene.add(fill);
 const rim = new THREE.DirectionalLight('#ffffff', 0.7); rim.position.set(-1.2, 3.2, -3.6); scene.add(rim);
-const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 72), new THREE.MeshStandardMaterial({color: new THREE.Color('#dedad3').convertSRGBToLinear(), roughness: 0.95, envMapIntensity: 0.2}));
+const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 72), new THREE.MeshStandardMaterial({color: new THREE.Color('#d8dee4').convertSRGBToLinear(), roughness: 0.95, envMapIntensity: 0.2}));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-const grid = new THREE.GridHelper(14, 56, '#c4bfb5', '#d2cdc4');   // 0.25 m squares
+const grid = new THREE.GridHelper(14, 56, '#b8c1cb', '#cbd2da');   // 0.25 m squares
 grid.position.y = 0.001; grid.material.transparent = true; grid.material.opacity = 0.7; scene.add(grid);
 const blob = (() => {          // soft contact shadow, so the robots sit on the floor instead of floating
   const c = document.createElement('canvas'); c.width = c.height = 128;
@@ -668,7 +760,7 @@ function placeLabels() {
     for (let i = col.length - 1; i >= 0; i--) { col[i].ly = Math.min(col[i].ly, y - GAP, BOT); y = col[i].ly; }
     for (const it of col) {
       const lw = it.g.lw || (it.g.lw = it.g.lab.offsetWidth);
-      let ex = side === 'L' ? Math.max(minX - 36, lw + 14) : Math.min(maxX + 36, w - lw - 14);
+      let ex = side === 'L' ? Math.max(minX - 36, lw + 14) : Math.min(maxX + 36, w - occ - lw - 14);
       const L = it.g.lab;
       L.className = 'lab ' + side + (L.classList.contains('sel') ? ' sel' : '') + (L.classList.contains('hov') ? ' hov' : '');
       L.style.left = ex + 'px'; L.style.top = it.ly + 'px'; L.style.opacity = it.op;
@@ -704,53 +796,70 @@ function whyHTML(kind, g) {
   return `<div class="why"><div><h4>Để làm gì</h4><p>${esc(per(kind, D[g].m))}</p></div><div><h4>Vì sao thiết kế như vậy</h4><p>${esc(per(kind, D[g].w))}</p></div></div>`;
 }
 
-// hover card: the name and an enlarged, slowly turning view of just that mechanism, drawn beside the pointer.
-// Its purpose, design reasons and videos show only on click (side panel).
-const tip = $('tip');
-let hideT = null, zoomT0 = 0;
-const ZW = 276, ZH = 220;
-function showTip(kind, key, at, fromLabel) {
+// preview card at the top of the side panel: an enlarged, slowly turning view of just one mechanism (or one
+// function group) with its name and task. It follows the pointer (hover) and falls back to what is selected,
+// so the image never covers the robot and the information sits right next to it.
+let hideT = null, zoomT0 = 0, pvKey = '', pvObj = null;
+const ZW = 340, ZH = 220;
+const pvCv = $('pvCv');
+pvCv.width = ZW * 2; pvCv.height = ZH * 2;
+const firstSentence = s => (String(s).match(/^.*?[.!?](?=\s|$)/) || [s])[0];
+function pvTarget() {
+  if (hov) return {...hov, h: true};
+  if (!focus) return null;
+  if (sel && sel.kind === focus) return {kind: sel.kind, key: sel.key};
+  if (grp && robots[focus].fl && robots[focus].fl[grp]) return {kind: focus, key: robots[focus].fl[grp].at, g: grp};
+  return null;
+}
+function updatePv() {
+  const t = pvTarget(), id = t ? t.kind + '|' + (t.g ? 'g:' + t.g : t.key) : '';
+  const key = id + (t && t.h ? '|h' : '');
+  if (key === pvKey) return;
+  if (id !== (pvKey.replace(/\|h$/, ''))) zoomT0 = performance.now();
+  pvKey = key; pvObj = t;
+  $('pv').hidden = !t;
+  if (!t) return;
+  $('pvSt').textContent = t.h ? 'Đang trỏ' : 'Đang chọn';
+  $('pv').classList.toggle('h', !!t.h);
+  $('pvText').classList.toggle('hint2', !t.h);
+  if (!t.h) {     // the panel below already describes the selection: name it, and say what hovering does
+    $('pvWho').textContent = t.g ? `${t.kind} · nhóm chức năng` : `${t.kind} · ${fnOf(t.key).n} · ${robots[t.kind].num[base(t.key)]}`;
+    $('pvName').textContent = t.g ? FN.find(f => f.id === t.g).n : nameOf(t.key);
+    $('pvText').textContent = 'Rê chuột lên cơ cấu khác để xem nhanh ảnh và thông tin của nó ở đây.';
+    return;
+  }
+  if (t.g) {
+    const F = FN.find(f => f.id === t.g), R = robots[t.kind];
+    $('pvWho').textContent = `${t.kind} · nhóm chức năng`;
+    $('pvName').textContent = F.n;
+    $('pvText').textContent = per(t.kind, F.k) + ' · Gồm: ' + F.parts.filter(b => R.num[b]).map(b => P[b].n).join(', ') + '.';
+  } else {
+    const g = base(t.key);
+    $('pvWho').textContent = `${t.kind} · ${fnOf(t.key).n} · ${robots[t.kind].num[g]}`;
+    $('pvName').textContent = nameOf(t.key);
+    $('pvText').textContent = firstSentence(per(t.kind, D[g].m)) + ' Bấm để xem chi tiết.';
+  }
+}
+function showTip(kind, key) {
   clearTimeout(hideT);
-  if (hov && hov.kind === kind && base(hov.key) === base(key) && tip.style.display === 'block') return;
-  hov = {kind, key}; zoomT0 = performance.now();
-  const g = base(key);
-  tip.innerHTML = `<p class="kick r">${kind} · ${fnOf(key).n} · ${robots[kind].num[g]}</p><h3>${esc(nameOf(key))}</h3>` +
-    `<canvas id="zoomCv" width="${ZW * 2}" height="${ZH * 2}" aria-label="Ảnh phóng to: ${esc(nameOf(key))}"></canvas>` +
-    '<p class="more">Bấm để xem nhiệm vụ và chức năng</p>';
-  placeTip(at, fromLabel);
+  if (hov && hov.kind === kind && !hov.g && hov.key === key) return;
+  hov = {kind, key}; updatePv(); tint();
 }
-function placeTip(at, fromLabel) {
-  tip.style.display = 'block';
-  const vr = view.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
-  let x, y;
-  if (fromLabel) {            // beside the label, on the robot's side of it
-    const left = at.left + at.width / 2 < vr.left + vr.width / 2;
-    x = left ? at.right - vr.left + 12 : at.left - vr.left - tw - 12;
-    y = at.top - vr.top - 20;
-  } else { x = at.x - vr.left + 18; y = at.y - vr.top + 18; if (x + tw > vr.width - 10) x = at.x - vr.left - tw - 18; }
-  y = Math.min(y, vr.height - th - 64);
-  tip.style.left = Math.max(10, Math.min(x, vr.width - tw - 10)) + 'px'; tip.style.top = Math.max(10, y) + 'px';
-  tint();
-}
-function showGroupTip(kind, id, at, fromLabel) {
+function showGroupTip(kind, id) {
   clearTimeout(hideT);
-  if (hov && hov.g === id && hov.kind === kind && tip.style.display === 'block') return;
-  const F = FN.find(f => f.id === id);
-  hov = {kind, key: robots[kind].fl[id].at, g: id}; zoomT0 = performance.now();
-  tip.innerHTML = `<p class="kick r">${kind} · nhóm chức năng</p><h3>${esc(F.n)}</h3><p class="task">${esc(per(kind, F.k))}</p>` +
-    `<canvas id="zoomCv" width="${ZW * 2}" height="${ZH * 2}" aria-label="Ảnh phóng to: ${esc(F.n)}"></canvas>` +
-    '<p class="more">Bấm để xem nhóm này</p>';
-  placeTip(at, fromLabel);
+  if (hov && hov.g === id && hov.kind === kind) return;
+  hov = {kind, key: robots[kind].fl[id].at, g: id}; updatePv(); tint();
 }
-function hideSoon() { clearTimeout(hideT); hideT = setTimeout(hideNow, 120); }
-function hideNow() { clearTimeout(hideT); hov = null; tip.style.display = 'none'; tint(); }
-// draw the hovered mechanism alone, from the main camera's side with a gentle swing, into the card's canvas:
+function hideSoon() { clearTimeout(hideT); hideT = setTimeout(hideNow, 160); }
+function hideNow() { clearTimeout(hideT); if (!hov) return; hov = null; updatePv(); tint(); }
+// draw the previewed mechanism alone, from the main camera's side with a gentle swing, into the panel canvas:
 // render it into the corner of the main canvas, copy that corner out, then the main view is drawn over it
 const zcam = new THREE.PerspectiveCamera(30, ZW / ZH, 0.01, 40);
+const PV_BG = new THREE.Color('#dfe5eb');
 function renderZoom(now) {
-  const zc = hov && tip.style.display === 'block' && document.getElementById('zoomCv');
-  if (!zc) return;
-  const R = robots[hov.kind], same = k => hov.g ? fnOf(k).id === hov.g : k === hov.key;   // the hovered group, or just the part (one jaw, one wheel)
+  const t = pvObj, zc = t && !$('pv').hidden && pvCv;
+  if (!zc || !robots[t.kind]) return;
+  const R = robots[t.kind], same = k => t.g ? fnOf(k).id === t.g : k === t.key;   // the group, or just the part (one jaw, one wheel)
   const bx = new THREE.Box3();
   for (const k in R.groups) if (same(k)) bx.expandByObject(R.groups[k].node);
   if (bx.isEmpty()) return;
@@ -763,20 +872,24 @@ function renderZoom(now) {
   // hide everything else, and take off the hover glow, for this one render
   const hidden = [];
   const hide = o => { if (o.visible) { o.visible = false; hidden.push(o); } };
-  for (const k in robots) if (k !== hov.kind) hide(robots[k].root);
+  for (const k in robots) if (k !== t.kind) hide(robots[k].root);
   for (const k in R.groups) if (!same(k)) hide(R.groups[k].node);
   for (const o of R.root.children) if (!Object.values(R.groups).some(g => g.node === o)) hide(o);
   hide(floor); hide(grid);
   const glow = [];
   for (const k in R.groups) if (same(k)) R.groups[k].node.traverse(o => { if (o.isMesh && o.material.emissive) { glow.push([o.material, o.material.emissive.getHex()]); o.material.emissive.set('#000000'); } });
-  const fog = scene.fog; scene.fog = null;
+  const fog = scene.fog, bg = scene.background; scene.fog = null; scene.background = PV_BG;
+  // the opacity fade of parts outside a chosen group must not reach the preview: show them solid here
+  const op = [];
+  for (const k in R.groups) if (same(k)) R.groups[k].node.traverse(o => { if (o.isMesh && o.userData.b && o.userData.cur < 1) { op.push([o.material, o.material.opacity]); o.material.opacity = o.userData.b.op; } });
   const pr = renderer.getPixelRatio(), H = renderer.domElement.height;
   renderer.setViewport(0, 0, ZW, ZH); renderer.setScissor(0, 0, ZW, ZH); renderer.setScissorTest(true);
   renderer.render(scene, zcam);
   const ctx = zc.getContext('2d');
   ctx.drawImage(renderer.domElement, 0, H - ZH * pr, ZW * pr, ZH * pr, 0, 0, zc.width, zc.height);
   renderer.setScissorTest(false); renderer.setViewport(0, 0, renderer.domElement.width / pr, H / pr);
-  scene.fog = fog;
+  scene.fog = fog; scene.background = bg;
+  for (const [m, o] of op) m.opacity = o;
   for (const [m, e] of glow) m.emissive.setHex(e);
   for (const o of hidden) o.visible = true;
 }
@@ -784,6 +897,7 @@ function renderZoom(now) {
 // ---------- info panel
 function list(kind) { return Object.keys(robots[kind].groups).sort((a, b) => ORDER.indexOf(base(a)) - ORDER.indexOf(base(b)) || a.localeCompare(b)); }
 function showInfo() {
+  updatePv();
   $('iMore').innerHTML = ''; $('iFacts').innerHTML = '';
   $('parts').style.display = focus && pres < 0 ? '' : 'none';
   renderFnBar();
@@ -911,7 +1025,7 @@ function fit(kind) {      // frame the fully exploded robot (or the chosen group
   if (only) sph.radius = Math.max(sph.radius, 0.2);
   for (const k in R.groups) { const g = R.groups[k]; g.node.position.copy(g.home).addScaledVector(g.off, ease(R.e) * amt); }
   const dir = r2t(VIEW_R).normalize().applyQuaternion(R.root.quaternion);
-  const fov = THREE.MathUtils.degToRad(cam.fov) / 2, fovx = Math.atan(Math.tan(fov) * cam.aspect * 0.74);   // callouts take about a quarter of the width
+  const fov = THREE.MathUtils.degToRad(cam.fov) / 2, fovx = Math.atan(Math.tan(fov) * visAsp() * 0.74);   // callouts take about a quarter of the width
   const d = sph.radius / Math.sin(Math.min(fov * 0.97, fovx)) * (only ? 1.5 : 0.86);   // the sphere is loose around a box
   camGoal.tgt.copy(sph.center); camGoal.pos.copy(sph.center).addScaledVector(dir, d);
 }
@@ -1052,19 +1166,44 @@ function frame(now) {
   }
   if (flash > 0) { flash = still ? 0 : Math.max(0, flash - dt * 0.9); tint(); }
   if (camGoal.t < 1) {
-    camGoal.t = Math.min(1, camGoal.t + dt * 0.8);
-    const a = still || camGoal.t === 1 ? 1 : 1 - Math.exp(-dt * 4);
-    cam.position.lerp(camGoal.pos, a); ctl.target.lerp(camGoal.tgt, a);
+    // one eased flight from where the camera is to the goal: orbit round (angle and distance about a moving
+    // centre) instead of a straight line through the robot, slow in and slow out, no snap at the end
+    if (camGoal.t === 0) {
+      zoom.on = false;
+      camGoal.q0 = ctl.target.clone();
+      camGoal.o0 = new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target));
+      camGoal.o1 = new THREE.Spherical().setFromVector3(camGoal.pos.clone().sub(camGoal.tgt));
+      let dth = camGoal.o1.theta - camGoal.o0.theta;
+      dth = Math.atan2(Math.sin(dth), Math.cos(dth));       // the short way round
+      camGoal.o1.theta = camGoal.o0.theta + dth;
+      const far = camGoal.q0.distanceTo(camGoal.tgt) + Math.abs(camGoal.o1.radius - camGoal.o0.radius) + Math.abs(dth);
+      camGoal.dur = THREE.MathUtils.clamp(0.7 + far * 0.35, 0.8, 1.6);
+    }
+    camGoal.t = still ? 1 : Math.min(1, camGoal.t + dt / camGoal.dur);
+    const a = ease(camGoal.t), o0 = camGoal.o0, o1 = camGoal.o1;
+    ctl.target.lerpVectors(camGoal.q0, camGoal.tgt, a);
+    const o = new THREE.Spherical(o0.radius * Math.pow(o1.radius / o0.radius, a), o0.phi + (o1.phi - o0.phi) * a, o0.theta + (o1.theta - o0.theta) * a);
+    cam.position.setFromSpherical(o).add(ctl.target);
   }
+  stepZoom(dt);
   ctl.update();
   renderZoom(now);
   renderer.render(scene, cam);
   placeLabels();
   requestAnimationFrame(frame);
 }
+// The panel floats over the right of the stage. The camera keeps the full canvas but moves its centre into the
+// part left visible (setViewOffset), so the robot is framed beside the panel, not under it.
+let occ = 0;
+const visAsp = () => (view.clientWidth - occ) / view.clientHeight;
 function size() {
   const w = view.clientWidth, h = view.clientHeight;
-  renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+  occ = matchMedia('(min-width: 961px)').matches ? Math.max(0, Math.round(view.getBoundingClientRect().right - $('info').getBoundingClientRect().left)) : 0;
+  view.style.setProperty('--occ', occ + 'px');
+  renderer.setSize(w, h, false);
+  cam.aspect = (w + occ) / h;
+  if (occ) cam.setViewOffset(w + occ, h, occ, 0, w, h); else cam.clearViewOffset();
+  cam.updateProjectionMatrix();
   if (focus && robots[focus]) { fit(focus); camGoal.t = 0; }
 }
 new ResizeObserver(size).observe(view);
